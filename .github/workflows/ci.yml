@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
@@ -28,7 +28,7 @@ jobs:
       - name: Run golangci-lint
         run: golangci-lint run
   test:
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
@@ -38,7 +38,7 @@ jobs:
         run: go test ./...
 
   build:
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
@@ -48,7 +48,7 @@ jobs:
         run: go build -v ./...
 
   helm:
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4

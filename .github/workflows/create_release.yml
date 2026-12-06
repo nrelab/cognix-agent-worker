@@ -8,7 +8,7 @@ on:
 jobs:
   generate-tag:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     outputs:
       tag_name: ${{ steps.tag.outputs.name }}
     steps:
@@ -32,7 +32,7 @@ jobs:
 
   release:
     needs: [generate-tag, build]
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:

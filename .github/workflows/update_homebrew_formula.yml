@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   update-formula:
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     permissions:
       id-token: write # octo-sts/action exchanges the job's OIDC token for a scoped GitHub token
     steps:
