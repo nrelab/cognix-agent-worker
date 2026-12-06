@@ -41,10 +41,10 @@ jobs:
           brew-gh-api-token: ${{ steps.app_token.outputs.token }}
 
       - name: Tap Homebrew repository
-        run: brew tap nrelab/cognix
+        run: brew tap nrelab/homebrew-cognix
 
       - name: Trust Homebrew repository
-        run: brew trust nrelab/cognix
+        run: brew trust nrelab/homebrew-cognix
 
       - name: Configure git identity for the octo-sts bot
         env:
