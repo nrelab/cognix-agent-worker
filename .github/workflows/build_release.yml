@@ -159,6 +159,9 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
       - name: Build and push image
         id: push
         uses: docker/build-push-action@v7
