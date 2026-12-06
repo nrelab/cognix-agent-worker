@@ -46,7 +46,7 @@ on:
 jobs:
   build:
     name: "Build ${{ matrix.goos }} ${{ matrix.goarch }}"
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
@@ -114,7 +114,7 @@ jobs:
 
   docker:
     name: Build and push Docker image
-    runs-on: namespace-profile-ubuntu-small
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
