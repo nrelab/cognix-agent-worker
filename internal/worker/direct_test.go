@@ -92,15 +92,15 @@ func TestDirectBackendSetupCommandDoesNotReadHostGlobalGitConfig(t *testing.T) {
 	fileURL := gitFileURL(originPath)
 	runGit(t, []string{"HOME=" + hostHome}, "config", "--global", "--add", "url."+fileURL+".insteadOf", rewriteURL)
 
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		SetupCommand:  `git ls-remote "$TEST_REWRITE_URL"`,
 		Env: map[string]string{
 			"TEST_REWRITE_URL": rewriteURL,
@@ -116,7 +116,7 @@ func TestDirectBackendSetupCommandDoesNotReadHostGlobalGitConfig(t *testing.T) {
 
 	backend, err = NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand: strings.Join([]string{
 			`git config --global --add url."$TEST_FILE_REPO_URL".insteadOf "$TEST_REWRITE_URL"`,
@@ -143,15 +143,15 @@ func TestDirectBackendSetupCommandReceivesIsolatedGitConfig(t *testing.T) {
 
 	testDir := t.TempDir()
 	cfgCapture := filepath.Join(testDir, "setup_git_config_global.txt")
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand: strings.Join([]string{
 			`printf '%s' "$GIT_CONFIG_GLOBAL" > "$SETUP_CFG_CAPTURE"`,
@@ -220,7 +220,7 @@ func TestDirectBackendLocalRestrictedGitHome(t *testing.T) {
 				t.Fatal(err)
 			}
 			backend, err := NewDirectBackend(t.Context(), DirectBackendConfig{
-				WorkspaceRoot: filepath.Join(dir, "workspaces"), OzPath: agent, NoCleanup: true, Env: env,
+				WorkspaceRoot: filepath.Join(dir, "workspaces"), CognixPath: agent, NoCleanup: true, Env: env,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -246,20 +246,20 @@ func TestDirectBackendLocalRestrictedGitHome(t *testing.T) {
 	}
 }
 
-// The operator's setup and teardown hooks see every well-known variable under both its COGNIX_
+// The operator's setup and teardown hooks see every well-known variable under both its OZ_
 // and its COGNIX_ name, carrying the identical value.
 func TestDirectBackendHooksReceiveBothNames(t *testing.T) {
 	testDir := t.TempDir()
 	setupCapture := filepath.Join(testDir, "setup_env.txt")
 	teardownCapture := filepath.Join(testDir, "teardown_env.txt")
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot:   filepath.Join(testDir, "workspaces"),
-		OzPath:          ozPath,
+		CognixPath:      cognixPath,
 		SetupCommand:    "env > " + setupCapture,
 		TeardownCommand: "env > " + teardownCapture,
 	})
@@ -278,12 +278,12 @@ func TestDirectBackendHooksReceiveBothNames(t *testing.T) {
 		{
 			name:        "setup",
 			capturePath: setupCapture,
-			ozVars:      []string{"COGNIX_RUN_ID", "COGNIX_WORKER_BACKEND", "COGNIX_WORKSPACE_ROOT", "COGNIX_ENVIRONMENT_FILE"},
+			ozVars:      []string{"OZ_RUN_ID", "OZ_WORKER_BACKEND", "OZ_WORKSPACE_ROOT", "OZ_ENVIRONMENT_FILE"},
 		},
 		{
 			name:        "teardown",
 			capturePath: teardownCapture,
-			ozVars:      []string{"COGNIX_RUN_ID", "COGNIX_WORKER_BACKEND", "COGNIX_WORKSPACE_ROOT"},
+			ozVars:      []string{"OZ_RUN_ID", "OZ_WORKER_BACKEND", "OZ_WORKSPACE_ROOT"},
 		},
 	}
 	for _, hook := range hooks {
@@ -293,15 +293,15 @@ func TestDirectBackendHooksReceiveBothNames(t *testing.T) {
 				t.Fatalf("failed to read captured env: %v", err)
 			}
 			env := envMap(strings.Split(strings.TrimSpace(string(data)), "\n"))
-			if env["COGNIX_RUN_ID"] != "task-run-id" {
-				t.Errorf("COGNIX_RUN_ID = %q, want %q", env["COGNIX_RUN_ID"], "task-run-id")
+			if env["OZ_RUN_ID"] != "task-run-id" {
+				t.Errorf("OZ_RUN_ID = %q, want %q", env["OZ_RUN_ID"], "task-run-id")
 			}
 			for _, name := range hook.ozVars {
 				if env[name] == "" {
 					t.Errorf("%s is unset, so its alias proves nothing", name)
 					continue
 				}
-				alias := "COGNIX_" + strings.TrimPrefix(name, "COGNIX_")
+				alias := "COGNIX_" + strings.TrimPrefix(name, "OZ_")
 				if env[alias] != env[name] {
 					t.Errorf("%s = %q, want it to mirror %s = %q", alias, env[alias], name, env[name])
 				}
@@ -314,22 +314,22 @@ func TestDirectBackendSetupEnvFileCannotOverrideGitConfigGlobal(t *testing.T) {
 	testDir := t.TempDir()
 	mainCfgCapture := filepath.Join(testDir, "main_git_config_global.txt")
 	overrideCfg := filepath.Join(testDir, "override.gitconfig")
-	ozPath := filepath.Join(testDir, "oz")
+	cognixPath := filepath.Join(testDir, "cognix")
 	script := `#!/bin/sh
 set -eu
 printf '%s' "$GIT_CONFIG_GLOBAL" > "$MAIN_CFG_CAPTURE"
 git config --global user.email main@example.com
 `
-	if err := os.WriteFile(ozPath, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(cognixPath, []byte(script), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
-		SetupCommand:  `printf 'GIT_CONFIG_GLOBAL=%s\n' "$OVERRIDE_CFG" > "$COGNIX_ENVIRONMENT_FILE"`,
+		SetupCommand:  `printf 'GIT_CONFIG_GLOBAL=%s\n' "$OVERRIDE_CFG" > "$OZ_ENVIRONMENT_FILE"`,
 		Env: map[string]string{
 			"MAIN_CFG_CAPTURE": mainCfgCapture,
 			"OVERRIDE_CFG":     overrideCfg,
@@ -372,19 +372,19 @@ func TestDirectBackendGitConfigIsolationSmoke(t *testing.T) {
 
 	rewriteURL := "rewrite-smoke://repo"
 	fileURL := gitFileURL(originPath)
-	ozPath := filepath.Join(testDir, "oz")
+	cognixPath := filepath.Join(testDir, "cognix")
 	script := `#!/bin/sh
 set -eu
 git ls-remote "$TEST_REWRITE_URL"
 `
-	if err := os.WriteFile(ozPath, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(cognixPath, []byte(script), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand:  `git config --global --add url."$TEST_FILE_REPO_URL".insteadOf "$TEST_REWRITE_URL"`,
 		Env: map[string]string{
@@ -422,21 +422,21 @@ func TestDirectBackendRedirectsGlobalGitConfig(t *testing.T) {
 	testDir := t.TempDir()
 	homeCapture := filepath.Join(testDir, "home.txt")
 	cfgCapture := filepath.Join(testDir, "git_config_global.txt")
-	ozPath := filepath.Join(testDir, "oz")
+	cognixPath := filepath.Join(testDir, "cognix")
 	script := `#!/bin/sh
 set -eu
 printf '%s' "$HOME" > "$COGNIX_HOME_CAPTURE"
 printf '%s' "$GIT_CONFIG_GLOBAL" > "$COGNIX_CFG_CAPTURE"
 git config --global --add url."https://x-access-token:tok@github.com/".insteadOf "ssh://git@github.com/"
 `
-	if err := os.WriteFile(ozPath, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(cognixPath, []byte(script), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		Env: map[string]string{
 			"COGNIX_HOME_CAPTURE": homeCapture,
@@ -481,15 +481,15 @@ git config --global --add url."https://x-access-token:tok@github.com/".insteadOf
 
 func TestDirectBackendRejectsUnsafeTaskID(t *testing.T) {
 	testDir := t.TempDir()
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix script: %v", err)
 	}
 
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        ozPath,
+		CognixPath:    cognixPath,
 	})
 	if err != nil {
 		t.Fatalf("failed to create direct backend: %v", err)

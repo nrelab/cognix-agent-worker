@@ -13,57 +13,57 @@ import (
 )
 
 // runIDEnvVars, workerBackendEnvVars and the helpers beside them return a backend's
-// well-known variables under both their COGNIX_ and COGNIX_ names.
+// well-known variables under both their OZ_ and COGNIX_ names.
 //
 // Nothing derives one name from the other: each pair is written out, from a single value,
-// so retiring the COGNIX_ half later is a line deletion rather than an unwinding of aliasing
+// so retiring the OZ_ half later is a line deletion rather than an unwinding of aliasing
 // machinery. TestBackendEnvPairsEveryOZName is what keeps a newly added variable from
 // arriving under only one name.
 func runIDEnvVars(taskID string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_RUN_ID=%s", taskID),
+		fmt.Sprintf("OZ_RUN_ID=%s", taskID),
 		fmt.Sprintf("COGNIX_RUN_ID=%s", taskID),
 	}
 }
 
 func executionIDEnvVars(executionID string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_EXECUTION_ID=%s", executionID),
+		fmt.Sprintf("OZ_EXECUTION_ID=%s", executionID),
 		fmt.Sprintf("COGNIX_EXECUTION_ID=%s", executionID),
 	}
 }
 
 func workerBackendEnvVars(backend string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_WORKER_BACKEND=%s", backend),
+		fmt.Sprintf("OZ_WORKER_BACKEND=%s", backend),
 		fmt.Sprintf("COGNIX_WORKER_BACKEND=%s", backend),
 	}
 }
 
 func workspaceRootEnvVars(workspaceRoot string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_WORKSPACE_ROOT=%s", workspaceRoot),
+		fmt.Sprintf("OZ_WORKSPACE_ROOT=%s", workspaceRoot),
 		fmt.Sprintf("COGNIX_WORKSPACE_ROOT=%s", workspaceRoot),
 	}
 }
 
 func environmentFileEnvVars(environmentFile string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_ENVIRONMENT_FILE=%s", environmentFile),
+		fmt.Sprintf("OZ_ENVIRONMENT_FILE=%s", environmentFile),
 		fmt.Sprintf("COGNIX_ENVIRONMENT_FILE=%s", environmentFile),
 	}
 }
 
 func serverRootURLEnvVars(serverRootURL string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_SERVER_ROOT_URL=%s", serverRootURL),
+		fmt.Sprintf("OZ_SERVER_ROOT_URL=%s", serverRootURL),
 		fmt.Sprintf("COGNIX_SERVER_ROOT_URL=%s", serverRootURL),
 	}
 }
 
 func dockerImageEnvVars(dockerImage string) []string {
 	return []string{
-		fmt.Sprintf("COGNIX_DOCKER_IMAGE=%s", dockerImage),
+		fmt.Sprintf("OZ_DOCKER_IMAGE=%s", dockerImage),
 		fmt.Sprintf("COGNIX_DOCKER_IMAGE=%s", dockerImage),
 	}
 }

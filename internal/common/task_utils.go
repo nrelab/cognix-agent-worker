@@ -15,8 +15,8 @@ type TaskAugmentOptions struct {
 	// (45m). Use "0s" to exit immediately after the conversation finishes.
 	// Task-level config.idle_timeout_minutes takes precedence when set.
 	IdleOnComplete string
-	// AdditionalOzArgs are server-resolved supplemental cognix CLI arguments.
-	AdditionalOzArgs []string
+	// AdditionalCognixArgs are server-resolved supplemental cognix CLI arguments.
+	AdditionalCognixArgs []string
 }
 
 // AugmentArgsForTask allows different task sources to add CLI args in a centralized place.
@@ -29,7 +29,7 @@ func AugmentArgsForTask(task *types.Task, args []string, opts TaskAugmentOptions
 	if task.AgentConfigSnapshot != nil {
 		// Only emit --model for Cognix runs; for third-party harnesses, the client
 		// resolves the model from the task snapshot's harness config.
-		if task.AgentConfigSnapshot.Harness.IsOz() && task.AgentConfigSnapshot.ModelID != nil {
+		if task.AgentConfigSnapshot.Harness.IsCognix() && task.AgentConfigSnapshot.ModelID != nil {
 			if modelID := strings.TrimSpace(*task.AgentConfigSnapshot.ModelID); modelID != "" {
 				args = append(args, "--model", modelID)
 			}
@@ -119,7 +119,7 @@ func AugmentArgsForTask(task *types.Task, args []string, opts TaskAugmentOptions
 	}
 	args = append(args, repositoryHeadOverrideArgsForTask(task)...)
 
-	args = append(args, opts.AdditionalOzArgs...)
+	args = append(args, opts.AdditionalCognixArgs...)
 
 	// Keep the agent alive after task completion to allow follow-ups.
 	// Priority: task config idle_timeout_minutes > worker IdleOnComplete > cognix CLI default (45m).

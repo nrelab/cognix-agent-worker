@@ -284,7 +284,7 @@ func TestAugmentArgsForTask_IdleOnCompletePrecedence(t *testing.T) {
 			task: &types.Task{
 				AgentConfigSnapshot: &types.AmbientAgentConfig{},
 			},
-			opts:     TaskAugmentOptions{AdditionalOzArgs: []string{"--skip-initial-turn"}},
+			opts:     TaskAugmentOptions{AdditionalCognixArgs: []string{"--skip-initial-turn"}},
 			expected: []string{"agent", "run", "--computer-use", "--skip-initial-turn", "--idle-on-complete"},
 		},
 		{

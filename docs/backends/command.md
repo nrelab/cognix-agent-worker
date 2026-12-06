@@ -33,7 +33,7 @@ overlaid with the configured `environment` and worker-owned variables.
 The dispatch contract:
 
 - The dispatch command receives the task payload as JSON on **stdin**. This is the only place task environment variables and secrets appear — they are deliberately kept out of the subprocess environment and argv.
-- The following variables are also set in the command's environment for convenience: `COGNIX_RUN_ID`, `COGNIX_EXECUTION_ID`, `COGNIX_WORKER_BACKEND=command`, `COGNIX_SERVER_ROOT_URL`, `COGNIX_DOCKER_IMAGE`. Each is also set under a `COGNIX_`-prefixed alias carrying the identical value (`COGNIX_RUN_ID`, `COGNIX_EXECUTION_ID`, `COGNIX_WORKER_BACKEND`, `COGNIX_SERVER_ROOT_URL`, `COGNIX_DOCKER_IMAGE`); read whichever name you prefer. One exception to "just an alias": `COGNIX_SERVER_ROOT_URL` is also the Cognix CLI's own server-root-URL override, so inside the dispatch and cancel subprocesses it points any `oz`/`cognix` invocation at that server. The value is the same one the worker already uses, so this changes nothing in practice — but do not treat that one name as inert.
+- The following variables are also set in the command's environment for convenience: `OZ_RUN_ID`, `OZ_EXECUTION_ID`, `OZ_WORKER_BACKEND=command`, `OZ_SERVER_ROOT_URL`, `OZ_DOCKER_IMAGE`. Each is also set under a `COGNIX_`-prefixed alias carrying the identical value (`COGNIX_RUN_ID`, `COGNIX_EXECUTION_ID`, `COGNIX_WORKER_BACKEND`, `COGNIX_SERVER_ROOT_URL`, `COGNIX_DOCKER_IMAGE`); read whichever name you prefer. One exception to "just an alias": `COGNIX_SERVER_ROOT_URL` is also the Cognix CLI's own server-root-URL override, so inside the dispatch and cancel subprocesses it points any `cognix` invocation at that server. The value is the same one the worker already uses, so this changes nothing in practice — but do not treat that one name as inert.
 - The JSON payload looks like:
 
   ```json
@@ -53,7 +53,7 @@ The dispatch contract:
 
   `base_args` is the `cognix agent run …` argument vector your runtime should launch the agent with, inside an environment built from `docker_image` and `sidecars`.
 - Exit code `0` means the task was dispatched successfully; the worker will not finalize it (the remote agent reports terminal state to Cognix itself). A non-zero exit or a dispatch that exceeds `dispatch_timeout` marks the task failed.
-- The cancel command (when configured) receives `COGNIX_RUN_ID`, `COGNIX_EXECUTION_ID`, and `COGNIX_WORKER_BACKEND=command` in its environment, each with its `COGNIX_`-prefixed alias.
+- The cancel command (when configured) receives `OZ_RUN_ID`, `OZ_EXECUTION_ID`, and `OZ_WORKER_BACKEND=command` in its environment, each with its `COGNIX_`-prefixed alias.
 
 Because dispatched tasks run independently of the worker process, the command backend does not consume a local concurrency slot for the lifetime of the remote task, and worker shutdown does not cancel already-dispatched tasks.
 The runtime *must* report completion by executing `cognix harness-support report-shutdown` using the provided run ID.

@@ -8,7 +8,7 @@ to contribute. These guides cover operating and configuring it.
 | Backend | Runs tasks in | Requirements | Configuration example |
 | --- | --- | --- | --- |
 | [Docker](backends/docker.md) (default) | Containers on a Docker daemon | Docker daemon access | [docker.yaml](examples/docker.yaml) |
-| [Direct](backends/direct.md) | Processes on the worker host | `oz` CLI and a writable workspace root | [direct.yaml](examples/direct.yaml) |
+| [Direct](backends/direct.md) | Processes on the worker host | `cognix` CLI and a writable workspace root | [direct.yaml](examples/direct.yaml) |
 | [Kubernetes](backends/kubernetes.md) | One Kubernetes Job per task | Kubernetes API access and cluster credentials | [kubernetes.yaml](examples/kubernetes.yaml) |
 | [Command](backends/command.md) | An operator-owned runtime | A dispatch command and runtime completion reporting | [command.yaml](examples/command.yaml) |
 

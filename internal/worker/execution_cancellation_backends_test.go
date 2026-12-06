@@ -24,12 +24,12 @@ func TestDirectExecutionWorkspaceIsolation(t *testing.T) {
 	for _, predecessor := range []string{"", "old"} {
 		t.Run("predecessor="+predecessor, func(t *testing.T) {
 			root := t.TempDir()
-			ozPath := filepath.Join(root, "oz")
-			if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nprintf '%s' \"$PWD\" > \"$CAPTURE\"\n"), 0o700); err != nil {
+			cognixPath := filepath.Join(root, "cognix")
+			if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nprintf '%s' \"$PWD\" > \"$CAPTURE\"\n"), 0o700); err != nil {
 				t.Fatal(err)
 			}
 			backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
-				WorkspaceRoot: filepath.Join(root, "workspaces"), OzPath: ozPath, NoCleanup: true,
+				WorkspaceRoot: filepath.Join(root, "workspaces"), CognixPath: cognixPath, NoCleanup: true,
 			})
 			if err != nil {
 				t.Fatal(err)

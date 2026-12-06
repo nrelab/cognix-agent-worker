@@ -29,7 +29,7 @@ func TestSidecarImageMappingsBackends(t *testing.T) {
 		"nrelab/cognix-agent":              "mirror.example/agent",
 		"nrelab/cognix-claude-cli-sidecar": "mirror.example/claude:approved",
 		"nrelab/cognix-xvfb-sidecar":       "mirror.example/computer-use@" + digest,
-		"ubuntu":                             "mirror.example/not-a-sidecar",
+		"ubuntu":                           "mirror.example/not-a-sidecar",
 	})
 	if err != nil {
 		t.Fatal(err)

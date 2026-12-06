@@ -18,7 +18,7 @@ Sandbox IDs must be DNS-1123 labels of at most 50 characters: lowercase letters,
 
 Standbys connect to cognix-server directly. Sandbox egress must allow `app.cognix.khulnasoft.com  ` and the control host `platform.cognix.khulnasoft.com  `.
 
-With the Direct backend, the setup and teardown hooks run with `COGNIX_PREWARMED_SANDBOX_ID` set to the sandbox ID. This variable has no `COGNIX_` name. The hooks do not get any run ID variables.
+With the Direct backend, the setup and teardown hooks run with `COGNIX_PREWARMED_SANDBOX_ID` set to the sandbox ID. This variable has no `OZ_` name. The hooks do not get any run ID variables.
 
 On shutdown, the worker stops standbys unless the backend preserves them. The Kubernetes backend preserves standby Jobs.
 

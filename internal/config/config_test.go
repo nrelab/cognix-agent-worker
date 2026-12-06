@@ -360,12 +360,12 @@ backend:
     use_image_volumes: true
     preflight_image: "registry.internal/platform/preflight:1.0"
     preflight_timeout: "5m"
-    setup_command: "printf 'SETUP=done\n' > \"$COGNIX_ENVIRONMENT_FILE\""
-    teardown_command: "rm -rf \"$COGNIX_WORKSPACE_ROOT/tmp\""
+    setup_command: "printf 'SETUP=done\n' > \"$OZ_ENVIRONMENT_FILE\""
+    teardown_command: "rm -rf \"$OZ_WORKSPACE_ROOT/tmp\""
     extra_labels:
       team: "platform"
     extra_annotations:
-      owner: "oz"
+      owner: "cognix"
     active_deadline_seconds: 1800
     workspace_size_limit: "10Gi"
     unschedulable_timeout: "2m"
