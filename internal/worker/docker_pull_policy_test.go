@@ -15,8 +15,8 @@ import (
 	"github.com/moby/moby/api/types/common"
 	"github.com/moby/moby/api/types/image"
 	"github.com/moby/moby/client"
-	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/nrelab/cognix-agent-worker/internal/types"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
 // mockEngineResponse builds a scripted *http.Response for the fake Docker Engine, mirroring the

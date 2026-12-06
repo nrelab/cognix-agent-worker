@@ -25,7 +25,7 @@ All keys below are under `backend.kubernetes`:
 | `sidecar_image_mappings` | `{}` | [Repository-to-image map](../images.md#remapping-sidecar-images). |
 | `sidecar_image` | Unset | Legacy mapping: `registry.internal/cognix-agent:approved`; not with non-empty mappings. |
 | `coding_cli_sidecars` | `{}` | Legacy harness mapping; example below. Not with non-empty mappings. |
-| `setup_command` | Unset | `/opt/cognix/setup.sh`; runs in a setup init container via `/bin/sh -c`, in `/workspace`. Write agent variables to `$COGNIX_ENVIRONMENT_FILE`. |
+| `setup_command` | Unset | `/opt/cognix/setup.sh`; runs in a setup init container via `/bin/sh -c`, in `/workspace`. Write agent variables to `$OZ_ENVIRONMENT_FILE`. |
 | `teardown_command` | Unset | `/opt/cognix/teardown.sh`; task container `preStop` hook via `/bin/sh -c`, not a guaranteed post-success hook. |
 | `extra_labels` | `{}` | `{team: platform}`; task Job and Pod labels, with worker identity labels applied last. |
 | `extra_annotations` | `{}` | `{owner: platform}`; task Job and Pod annotations. |
@@ -107,7 +107,7 @@ Notes:
 - `namespace` selects the namespace inside the chosen cluster; it does not choose the cluster itself, and defaults to `default` when omitted
 - `unschedulable_timeout` controls the Pod-age threshold for failing an unschedulable task; it defaults to `10m` to allow node autoscaling, and `0s` disables that fail-fast behavior
 - `image_pull_policy` defaults to `IfNotPresent`
-- the worker owns a set of names in the task container's environment and writes them last, so an entry with one of these names in `task_env` or `pod_template` is overwritten rather than honoured: `COGNIX_RUN_ID`, `COGNIX_WORKER_BACKEND`, `COGNIX_WORKSPACE_ROOT`, `COGNIX_ENVIRONMENT_FILE`, and the `COGNIX_`-prefixed name of each (`COGNIX_RUN_ID` and so on). Pick different names for operator-supplied variables. Cognix reserves the `COGNIX_` names against managed secrets too, but a worker's own config is yours, so nothing stops you setting them — they just will not survive
+- the worker owns a set of names in the task container's environment and writes them last, so an entry with one of these names in `task_env` or `pod_template` is overwritten rather than honoured: `OZ_RUN_ID`, `OZ_WORKER_BACKEND`, `OZ_WORKSPACE_ROOT`, `OZ_ENVIRONMENT_FILE`, and the `COGNIX_`-prefixed name of each (`COGNIX_RUN_ID` and so on). Pick different names for operator-supplied variables. Cognix reserves the `COGNIX_` names against managed secrets too, but a worker's own config is yours, so nothing stops you setting them — they just will not survive
 - `sidecar_image` is a legacy shorthand for mapping the official cognix-agent repository to a custom image, with the same [remapping rules](../images.md#remapping-sidecar-images) as Docker
 - `coding_cli_sidecars` is a legacy shorthand mapping a harness config name (e.g. `claude`, `codex`) to a custom image for its official Cognix CLI and ACP repositories. It affects only assigned sidecars; it does not inject missing sidecars or match by mount path. Neither legacy option can be combined with non-empty `sidecar_image_mappings`. Example:
 

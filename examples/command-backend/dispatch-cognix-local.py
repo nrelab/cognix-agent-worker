@@ -24,7 +24,7 @@ This mirrors how the `direct` backend executes the host cognix binary, but route
 through the command backend, so it ignores docker_image / sidecars.
 
 Required environment:
-  COGNIX_BIN                The oz/Cognix binary to exec; base_args is appended to it.
+  COGNIX_BIN                The cognix/Cognix binary to exec; base_args is appended to it.
 
 Optional environment:
   COGNIX_LOCAL_RUN_LOG_DIR  Directory for per-task payload + run logs (default: tmp).
@@ -44,7 +44,7 @@ import tempfile
 def main():
     cognix_bin = os.environ.get("COGNIX_BIN")
     if not cognix_bin:
-        sys.stderr.write("COGNIX_BIN must be set to the oz/Cognix binary path\n")
+        sys.stderr.write("COGNIX_BIN must be set to the cognix/Cognix binary path\n")
         return 2
 
     try:
@@ -67,17 +67,17 @@ def main():
 
     # Log a summary so the worker log shows exactly what was forwarded.
     sys.stderr.write(
-        "[dispatch-oz-local] run_id=%s execution_id=%s image=%s\n"
+        "[dispatch-cognix-local] run_id=%s execution_id=%s image=%s\n"
         % (run_id, payload.get("execution_id", ""), payload.get("docker_image", ""))
     )
     sys.stderr.write(
-        "[dispatch-oz-local] base_args: %s\n"
+        "[dispatch-cognix-local] base_args: %s\n"
         % " ".join(shlex.quote(arg) for arg in base_args)
     )
     sys.stderr.write(
-        "[dispatch-oz-local] env keys: %s\n" % ", ".join(sorted(env_overlay))
+        "[dispatch-cognix-local] env keys: %s\n" % ", ".join(sorted(env_overlay))
     )
-    sys.stderr.write("[dispatch-oz-local] full payload: %s\n" % payload_path)
+    sys.stderr.write("[dispatch-cognix-local] full payload: %s\n" % payload_path)
 
     if not base_args:
         sys.stderr.write("payload has no base_args; nothing to run\n")
@@ -87,7 +87,7 @@ def main():
     child_env = dict(os.environ)
     child_env.update({str(key): str(value) for key, value in env_overlay.items()})
 
-    run_log_path = os.path.join(log_dir, f"oz-run-{run_id}.log")
+    run_log_path = os.path.join(log_dir, f"cognix-run-{run_id}.log")
 
     # The command backend contract requires the runtime to report completion by
     # running `cognix harness-support report-shutdown` with the run ID once the CLI
@@ -124,7 +124,7 @@ def main():
         run_log.close()
 
     sys.stderr.write(
-        f"[dispatch-oz-local] launched pid={proc.pid}; run output -> {run_log_path}\n"
+        f"[dispatch-cognix-local] launched pid={proc.pid}; run output -> {run_log_path}\n"
     )
     return 0
 

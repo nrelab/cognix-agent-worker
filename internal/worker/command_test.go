@@ -135,8 +135,8 @@ func TestCommandBackendDoesNotLeakSecretsIntoSubprocessEnv(t *testing.T) {
 		t.Fatalf("failed to read captured env: %v", err)
 	}
 	env := string(data)
-	if !strings.Contains(env, "COGNIX_RUN_ID=task-1") {
-		t.Errorf("expected COGNIX_RUN_ID in subprocess env, got:\n%s", env)
+	if !strings.Contains(env, "OZ_RUN_ID=task-1") {
+		t.Errorf("expected OZ_RUN_ID in subprocess env, got:\n%s", env)
 	}
 	if !strings.Contains(env, "OPERATOR_VAR=ok") {
 		t.Errorf("expected operator env var in subprocess env")
@@ -147,7 +147,7 @@ func TestCommandBackendDoesNotLeakSecretsIntoSubprocessEnv(t *testing.T) {
 }
 
 // Every well-known variable the dispatch and cancel commands receive is present under both
-// its COGNIX_ and its COGNIX_ name, carrying the identical value.
+// its OZ_ and its COGNIX_ name, carrying the identical value.
 func TestCommandBackendSetsWellKnownVarsUnderBothNames(t *testing.T) {
 	dispatchOut := filepath.Join(t.TempDir(), "dispatch_env.txt")
 	cancelOut := filepath.Join(t.TempDir(), "cancel_env.txt")
@@ -173,20 +173,20 @@ func TestCommandBackendSetsWellKnownVarsUnderBothNames(t *testing.T) {
 			name:    "dispatch",
 			outFile: dispatchOut,
 			want: map[string]string{
-				"COGNIX_RUN_ID":          "task-1",
-				"COGNIX_EXECUTION_ID":    "exec-1",
-				"COGNIX_WORKER_BACKEND":  "command",
-				"COGNIX_SERVER_ROOT_URL": "https://app.cognix.khulnasoft.com  ",
-				"COGNIX_DOCKER_IMAGE":    "ubuntu:22.04",
+				"OZ_RUN_ID":          "task-1",
+				"OZ_EXECUTION_ID":    "exec-1",
+				"OZ_WORKER_BACKEND":  "command",
+				"OZ_SERVER_ROOT_URL": "https://app.cognix.khulnasoft.com  ",
+				"OZ_DOCKER_IMAGE":    "ubuntu:22.04",
 			},
 		},
 		{
 			name:    "cancel",
 			outFile: cancelOut,
 			want: map[string]string{
-				"COGNIX_RUN_ID":         "task-1",
-				"COGNIX_EXECUTION_ID":   "exec-1",
-				"COGNIX_WORKER_BACKEND": "command",
+				"OZ_RUN_ID":         "task-1",
+				"OZ_EXECUTION_ID":   "exec-1",
+				"OZ_WORKER_BACKEND": "command",
 			},
 		},
 	}
@@ -201,7 +201,7 @@ func TestCommandBackendSetsWellKnownVarsUnderBothNames(t *testing.T) {
 				if env[name] != want {
 					t.Errorf("%s = %q, want %q", name, env[name], want)
 				}
-				alias := "COGNIX_" + strings.TrimPrefix(name, "COGNIX_")
+				alias := "COGNIX_" + strings.TrimPrefix(name, "OZ_")
 				if env[alias] != want {
 					t.Errorf("%s = %q, want it to mirror %s as %q", alias, env[alias], name, want)
 				}
@@ -215,14 +215,14 @@ func TestCommandBackendWellKnownVarsCannotBeClobberedByOperatorEnv(t *testing.T)
 	b := newTestCommandBackend(t, CommandBackendConfig{
 		DispatchCommand: "env > " + outFile,
 		// Operator attempts to override well-known vars — they must not take effect.
-		// COGNIX_OPERATOR_THING is not a well-known var, so it is passed through as-is and
+		// OZ_OPERATOR_THING is not a well-known var, so it is passed through as-is and
 		// must not be aliased: only what the worker injects gets a COGNIX_ twin.
 		Env: map[string]string{
-			"COGNIX_RUN_ID":         "operator-injected",
-			"COGNIX_RUN_ID":       "operator-injected",
-			"COGNIX_EXECUTION_ID":   "operator-injected",
-			"COGNIX_WORKER_BACKEND": "operator-injected",
-			"COGNIX_OPERATOR_THING": "operator-value",
+			"OZ_RUN_ID":         "operator-injected",
+			"COGNIX_RUN_ID":     "operator-injected",
+			"OZ_EXECUTION_ID":   "operator-injected",
+			"OZ_WORKER_BACKEND": "operator-injected",
+			"OZ_OPERATOR_THING": "operator-value",
 		},
 	})
 
@@ -235,23 +235,23 @@ func TestCommandBackendWellKnownVarsCannotBeClobberedByOperatorEnv(t *testing.T)
 		t.Fatalf("failed to read captured env: %v", err)
 	}
 	env := string(data)
-	if !strings.Contains(env, "COGNIX_RUN_ID=task-1") {
-		t.Errorf("COGNIX_RUN_ID must be the actual task ID, not overridable by operator Env; got:\n%s", env)
+	if !strings.Contains(env, "OZ_RUN_ID=task-1") {
+		t.Errorf("OZ_RUN_ID must be the actual task ID, not overridable by operator Env; got:\n%s", env)
 	}
 	if !strings.Contains(env, "COGNIX_RUN_ID=task-1") {
 		t.Errorf("the COGNIX_RUN_ID alias must be the actual task ID, not overridable by operator Env; got:\n%s", env)
 	}
-	if !strings.Contains(env, "COGNIX_EXECUTION_ID=exec-1") {
-		t.Errorf("COGNIX_EXECUTION_ID must be the actual execution ID, not overridable by operator Env; got:\n%s", env)
+	if !strings.Contains(env, "OZ_EXECUTION_ID=exec-1") {
+		t.Errorf("OZ_EXECUTION_ID must be the actual execution ID, not overridable by operator Env; got:\n%s", env)
 	}
-	if !strings.Contains(env, "COGNIX_WORKER_BACKEND=command") {
-		t.Errorf("COGNIX_WORKER_BACKEND must be 'command', not overridable by operator Env; got:\n%s", env)
+	if !strings.Contains(env, "OZ_WORKER_BACKEND=command") {
+		t.Errorf("OZ_WORKER_BACKEND must be 'command', not overridable by operator Env; got:\n%s", env)
 	}
-	if !strings.Contains(env, "COGNIX_OPERATOR_THING=operator-value") {
-		t.Errorf("an operator's own COGNIX_-named var must still reach the subprocess; got:\n%s", env)
+	if !strings.Contains(env, "OZ_OPERATOR_THING=operator-value") {
+		t.Errorf("an operator's own OZ_-named var must still reach the subprocess; got:\n%s", env)
 	}
 	if strings.Contains(env, "COGNIX_OPERATOR_THING") {
-		t.Errorf("only worker-injected vars are aliased; an operator's COGNIX_-named var must not gain one; got:\n%s", env)
+		t.Errorf("only worker-injected vars are aliased; an operator's OZ_-named var must not gain one; got:\n%s", env)
 	}
 }
 

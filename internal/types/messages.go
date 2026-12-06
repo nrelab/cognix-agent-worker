@@ -193,9 +193,9 @@ type TaskAssignmentMessage struct {
 	TelemetryCollection *TelemetryCollectionConfig `json:"telemetry_collection,omitempty"`
 	// AdditionalSidecars is a list of extra sidecar images to mount into the task container.
 	AdditionalSidecars []SidecarMount `json:"additional_sidecars,omitempty"`
-	// AdditionalOzArgs are server-resolved supplemental arguments for the oz
+	// AdditionalCognixArgs are server-resolved supplemental arguments for the cognix
 	// CLI. The worker forwards these tokens without deriving task semantics.
-	AdditionalOzArgs []string `json:"additional_cognix_args,omitempty"`
+	AdditionalCognixArgs []string `json:"additional_cognix_args,omitempty"`
 	// InstanceShape, when set, is the runner's resolved compute size. Containerized
 	// backends size the task container/pod from it; omitted when the run has no explicit
 	// runner instance shape, in which case the worker keeps its default sizing.
@@ -264,11 +264,11 @@ type Harness struct {
 }
 
 // IsCognix returns true when the harness is the built-in Cognix harness (nil, empty,
-// or explicitly "oz"). Third-party harnesses (claude, codex, gemini, …) carry
+// or explicitly "cognix"). Third-party harnesses (claude, codex, gemini, …) carry
 // their own model on the harness config, so the top-level model_id should not
 // be forwarded to them as --model.
-func (h *Harness) IsOz() bool {
-	return h == nil || h.Type == nil || *h.Type == "" || *h.Type == "oz"
+func (h *Harness) IsCognix() bool {
+	return h == nil || h.Type == nil || *h.Type == "" || *h.Type == "cognix"
 }
 
 // HarnessAuthSecrets holds authentication secrets for third-party harnesses.

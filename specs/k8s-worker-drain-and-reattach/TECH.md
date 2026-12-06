@@ -56,7 +56,7 @@ Zero loss for task-pod eviction would require:
 - A retry/resume protocol between worker, control plane, and Cognix CLI that distinguishes “worker observer moved” from “task process died but can be resumed.”
 - Task pod disruption policy knobs, such as a PDB or Karpenter `do-not-disrupt`/expiry guidance on task pods only, to reduce eviction frequency while preserving node rotation.
 - Clear customer-facing semantics for what is guaranteed: worker-pod relocation can be lossless; task-pod eviction is resumable only after durable workspace/session support lands.
-Estimated effort: at least 2-4 weeks for a production-ready resumable path, and potentially more depending on how much durable PTY/session/workspace support already exists in Oz. Until then, the safest product behavior is to preserve Jobs across worker relocation and report task-pod eviction as retryable/interrupted with a specific reason.
+Estimated effort: at least 2-4 weeks for a production-ready resumable path, and potentially more depending on how much durable PTY/session/workspace support already exists in Cognix. Until then, the safest product behavior is to preserve Jobs across worker relocation and report task-pod eviction as retryable/interrupted with a specific reason.
 # Testing and validation
 Unit tests:
 - Add a worker shutdown test proving Kubernetes-style preserving backends are not actively cancelled during `Worker.Shutdown`.

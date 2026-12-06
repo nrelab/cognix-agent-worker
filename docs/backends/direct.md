@@ -8,7 +8,7 @@ hooks, and environment settings.
 | --- | --- | --- |
 | `workspace_root` | `/var/lib/cognix/workspaces` | `/srv/cognix/workspaces`; parent directory for per-task workspaces. Must be writable. |
 | `target_dir` | Unset | `/srv/cognix/project`; use one existing directory for all tasks instead of per-task workspaces. See below. |
-| `cognix_path` | `oz` from `PATH` | `/usr/local/bin/cognix`; host CLI binary. |
+| `cognix_path` | `cognix` from `PATH` | `/usr/local/bin/cognix`; host CLI binary. |
 | `setup_command` | Unset | `/opt/cognix/setup.sh`; host shell command before the agent runs. |
 | `teardown_command` | Unset | `/opt/cognix/teardown.sh`; host shell command during workspace cleanup. |
 | `environment` | `[]` | `[{name: BUILD_MODE, value: debug}, {name: MY_SECRET}]`; omit `value` to inherit from the worker host. |
@@ -45,7 +45,7 @@ data, and do not rely on this setting as durable storage.
 
 ## Execution and hooks
 
-The direct backend executes tasks directly on the host instead of inside Docker or Kubernetes. It requires the `oz` CLI to be available on `PATH` (or configured explicitly with `backend.direct.cognix_path`) and stores per-task workspaces under `backend.direct.workspace_root` (default: `/var/lib/cognix/workspaces`).
+The direct backend executes tasks directly on the host instead of inside Docker or Kubernetes. It requires the `cognix` CLI to be available on `PATH` (or configured explicitly with `backend.direct.cognix_path`) and stores per-task workspaces under `backend.direct.workspace_root` (default: `/var/lib/cognix/workspaces`).
 
 Example config:
 
@@ -84,12 +84,12 @@ backends reject one-shot mode during worker startup.
 The `setup_command` and `teardown_command` hooks run via `/bin/sh -c` on Unix and
 `cmd /C` on Windows (using `%ComSpec%`, falling back to `cmd.exe`). Hooks inherit
 the full worker environment, overlaid with these variables, each under both
-its `COGNIX_` and its `COGNIX_` name carrying the same value (`COGNIX_RUN_ID` and `COGNIX_RUN_ID`, and so on):
+its `OZ_` and its `COGNIX_` name carrying the same value (`OZ_RUN_ID` and `COGNIX_RUN_ID`, and so on):
 
-- `COGNIX_RUN_ID` — the run being executed.
-- `COGNIX_WORKER_BACKEND` — always `direct` here.
-- `COGNIX_WORKSPACE_ROOT` — the per-task workspace directory, which is also the hook's working directory.
-- `COGNIX_ENVIRONMENT_FILE` — setup only. Write `KEY=VALUE` lines here to add variables to the agent's environment.
+- `OZ_RUN_ID` — the run being executed.
+- `OZ_WORKER_BACKEND` — always `direct` here.
+- `OZ_WORKSPACE_ROOT` — the per-task workspace directory, which is also the hook's working directory.
+- `OZ_ENVIRONMENT_FILE` — setup only. Write `KEY=VALUE` lines here to add variables to the agent's environment.
 
 The teardown hook additionally gets `GIT_CONFIG_GLOBAL`, pointing at the task's isolated git config.
 These names are worker-owned: the worker writes them last, so an entry with one of these names in
@@ -102,7 +102,7 @@ worker_id: my-worker
 backend:
   direct:
     setup_command: |
-      printf '%s\n' 'BUILD_MODE=debug' >> "$COGNIX_ENVIRONMENT_FILE"
+      printf '%s\n' 'BUILD_MODE=debug' >> "$OZ_ENVIRONMENT_FILE"
 ```
 
 Use platform-appropriate shell syntax for hooks on Windows. Generated credentials

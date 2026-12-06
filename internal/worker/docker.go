@@ -16,12 +16,12 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/registry"
 	"github.com/moby/moby/client"
-	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
-	"github.com/rs/zerolog"
 	"github.com/nrelab/cognix-agent-worker/internal/log"
 	"github.com/nrelab/cognix-agent-worker/internal/metrics"
 	"github.com/nrelab/cognix-agent-worker/internal/tasktelemetry/tracing"
 	"github.com/nrelab/cognix-agent-worker/internal/types"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
+	"github.com/rs/zerolog"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 	"golang.org/x/sync/semaphore"
@@ -329,8 +329,8 @@ func (b *DockerBackend) dockerUnitIdentity(params *TaskParams) (map[string]strin
 			StandbyInstanceRef(params.StandbyID)
 	}
 	return map[string]string{
-			"oz-task-id":      params.TaskID,
-			"oz-execution-id": executionIDOrTaskID(params.TaskID, params.ExecutionID),
+			"cognix-task-id":      params.TaskID,
+			"cognix-execution-id": executionIDOrTaskID(params.TaskID, params.ExecutionID),
 		},
 		taskExecution{params.TaskID, params.ExecutionID},
 		""

@@ -25,12 +25,12 @@ FROM alpine:3.22
 # may not yet carry the fix.
 RUN apk --no-cache add ca-certificates "openssl>=3.5.8-r0" \
     && addgroup -S cognix \
-    && adduser -S -D -u 10001 -G cognix oz
+    && adduser -S -D -u 10001 -G cognix cognix
 
 WORKDIR /app
 
 # Copy the binary from builder
 COPY --from=builder /app/cognix-agent-worker .
-USER oz
+USER cognix
 
 ENTRYPOINT ["./cognix-agent-worker"]

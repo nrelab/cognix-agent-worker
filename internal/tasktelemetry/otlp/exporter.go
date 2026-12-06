@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/rs/zerolog/log"
 	"github.com/nrelab/cognix-agent-worker/internal/types"
+	"github.com/rs/zerolog/log"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	sdklog "go.opentelemetry.io/otel/sdk/log"

@@ -90,7 +90,7 @@ def main():
 
     request = urllib.request.Request(url, data=body, method="POST")
     request.add_header("Content-Type", "application/json")
-    request.add_header("X-Oz-Run-Id", os.environ.get("COGNIX_RUN_ID", ""))
+    request.add_header("X-Cognix-Run-Id", os.environ.get("COGNIX_RUN_ID", ""))
     auth = os.environ.get("COGNIX_DISPATCH_AUTH_HEADER")
     if auth:
         request.add_header("Authorization", auth)

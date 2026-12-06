@@ -105,8 +105,8 @@ func TestNewValidatesOneShotBackendCapabilityBeforeConstruction(t *testing.T) {
 
 func TestNewAcceptsOneShotDirectBackend(t *testing.T) {
 	testDir := t.TempDir()
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix executable: %v", err)
 	}
 
@@ -114,7 +114,7 @@ func TestNewAcceptsOneShotDirectBackend(t *testing.T) {
 		BackendType: "direct",
 		OneShot:     true,
 		Direct: &DirectBackendConfig{
-			OzPath:        ozPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 		},
 	})
@@ -750,8 +750,8 @@ func TestOneShotRunDrainsAndClosesProtocolBeforeReturning(t *testing.T) {
 	defer srv.Close()
 
 	testDir := t.TempDir()
-	ozPath := filepath.Join(testDir, "oz")
-	if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+	cognixPath := filepath.Join(testDir, "cognix")
+	if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix executable: %v", err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -764,7 +764,7 @@ func TestOneShotRunDrainsAndClosesProtocolBeforeReturning(t *testing.T) {
 		BackendType:   "direct",
 		OneShot:       true,
 		Direct: &DirectBackendConfig{
-			OzPath:        ozPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 		},
 	})
@@ -916,9 +916,9 @@ func TestOneShotReconnectsBeforeTaskCompletion(t *testing.T) {
 
 	testDir := t.TempDir()
 	releaseFile := filepath.Join(testDir, "release")
-	ozPath := filepath.Join(testDir, "oz")
+	cognixPath := filepath.Join(testDir, "cognix")
 	script := "#!/bin/sh\nwhile [ ! -f \"$RELEASE_FILE\" ]; do sleep 0.01; done\n"
-	if err := os.WriteFile(ozPath, []byte(script), 0o755); err != nil {
+	if err := os.WriteFile(cognixPath, []byte(script), 0o755); err != nil {
 		t.Fatalf("failed to write fake cognix executable: %v", err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -931,7 +931,7 @@ func TestOneShotReconnectsBeforeTaskCompletion(t *testing.T) {
 		BackendType:   "direct",
 		OneShot:       true,
 		Direct: &DirectBackendConfig{
-			OzPath:        ozPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 			Env:           map[string]string{"RELEASE_FILE": releaseFile},
 		},
@@ -1251,7 +1251,7 @@ func TestPrepareTaskParamsIncludesServerRootURLForHarnessSupport(t *testing.T) {
 	t.Fatalf("expected %s in env vars, got %v", want, params.EnvVars)
 }
 
-func TestPrepareTaskParamsAdditionalOzArgs(t *testing.T) {
+func TestPrepareTaskParamsAdditionalCognixArgs(t *testing.T) {
 	newWorker := func() *Worker {
 		return &Worker{
 			ctx: context.Background(),
@@ -1274,9 +1274,9 @@ func TestPrepareTaskParamsAdditionalOzArgs(t *testing.T) {
 	t.Run("forwards server supplemental cognix args", func(t *testing.T) {
 		w := newWorker()
 		params := w.prepareTaskParams(&types.TaskAssignmentMessage{
-			TaskID:           "task-skip",
-			Task:             &types.Task{ID: "task-skip"},
-			AdditionalOzArgs: []string{"--skip-initial-turn"},
+			TaskID:               "task-skip",
+			Task:                 &types.Task{ID: "task-skip"},
+			AdditionalCognixArgs: []string{"--skip-initial-turn"},
 		})
 		if !containsSkipInitialTurn(params.BaseArgs) {
 			t.Fatalf("expected --skip-initial-turn in args, got %v", params.BaseArgs)

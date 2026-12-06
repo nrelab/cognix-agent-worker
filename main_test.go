@@ -166,7 +166,7 @@ func TestMergeConfigKubernetesFromFile(t *testing.T) {
 					"team": "platform",
 				},
 				ExtraAnnotations: map[string]string{
-					"owner": "oz",
+					"owner": "cognix",
 				},
 				ActiveDeadlineSeconds: int64Ptr(900),
 				WorkspaceSizeLimit:    "8Gi",

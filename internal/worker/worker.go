@@ -36,7 +36,7 @@ const (
 	initialCancellationRetryDelay = 100 * time.Millisecond
 	maxCancellationRetryDelay     = 10 * time.Second
 
-	cognixServerRootURLEnv            = "COGNIX_SERVER_ROOT_URL"
+	cognixServerRootURLEnv          = "COGNIX_SERVER_ROOT_URL"
 	executionCancellationCapability = "execution-scoped-cancellation-v1"
 )
 
@@ -837,8 +837,8 @@ func (w *Worker) prepareTaskParams(assignment *types.TaskAssignmentMessage) *Tas
 		w.config.ServerRootURL,
 	)
 	baseArgs = common.AugmentArgsForTask(task, baseArgs, common.TaskAugmentOptions{
-		IdleOnComplete:   w.config.IdleOnComplete,
-		AdditionalOzArgs: assignment.AdditionalOzArgs,
+		IdleOnComplete:       w.config.IdleOnComplete,
+		AdditionalCognixArgs: assignment.AdditionalCognixArgs,
 	})
 	if w.config.SessionSharingServerURL != "" {
 		baseArgs = append(baseArgs, "--session-sharing-server-url", w.config.SessionSharingServerURL)

@@ -43,7 +43,7 @@ See [values.yaml](../charts/cognix-agent-worker/values.yaml) for all default val
 
 | Values | Purpose / example |
 | --- | --- |
-| `nameOverride`, `fullnameOverride` | Override generated names, e.g. `oz` or `team-oz-worker`; empty uses chart/release names. |
+| `nameOverride`, `fullnameOverride` | Override generated names, e.g. `cognix` or `team-cognix-worker`; empty uses chart/release names. |
 | `image.repository`, `image.tag`, `image.pullPolicy`, `image.pullSecrets` | Worker Deployment image, required version, pull policy, and pull-secret references. Task images are configured separately. |
 | `serviceAccount.create`, `serviceAccount.name`, `serviceAccount.annotations` | Create/annotate the worker account, or reuse one with `create: false` and `name: existing-worker`. |
 | `rbac.create` | Create namespaced Role and RoleBinding (default `true`); disable only if equivalent permissions are provisioned separately. |

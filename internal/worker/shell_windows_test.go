@@ -14,8 +14,8 @@ import (
 
 func TestWindowsDirectHooks(t *testing.T) {
 	t.Setenv("HOOK_HOST_VALUE", "inherited")
-	t.Setenv("COGNIX_RUN_ID", "host-run")
-	t.Setenv("COGNIX_ENVIRONMENT_FILE", "")
+	t.Setenv("OZ_RUN_ID", "host-run")
+	t.Setenv("OZ_ENVIRONMENT_FILE", "")
 	dir := t.TempDir()
 	scriptDir := filepath.Join(dir, "quoted scripts")
 	if err := os.Mkdir(scriptDir, 0700); err != nil {
@@ -25,9 +25,9 @@ func TestWindowsDirectHooks(t *testing.T) {
 	if err := os.WriteFile(script, []byte(`
 param([string]$Name, [int]$Code)
 @{
-    COGNIX_RUN_ID = $env:COGNIX_RUN_ID
-    COGNIX_WORKSPACE_ROOT = $env:COGNIX_WORKSPACE_ROOT
-    COGNIX_ENVIRONMENT_FILE = $env:COGNIX_ENVIRONMENT_FILE
+    OZ_RUN_ID = $env:OZ_RUN_ID
+    OZ_WORKSPACE_ROOT = $env:OZ_WORKSPACE_ROOT
+    OZ_ENVIRONMENT_FILE = $env:OZ_ENVIRONMENT_FILE
     HOOK_HOST_VALUE = $env:HOOK_HOST_VALUE
     DIRECTORY = (Get-Location).Path
 } | ConvertTo-Json | Set-Content -Encoding Ascii "$Name.json"
@@ -70,11 +70,11 @@ exit $Code
 				t.Fatal(err)
 			}
 			want := map[string]string{
-				"COGNIX_RUN_ID": "run-123", "COGNIX_WORKSPACE_ROOT": dir,
-				"COGNIX_ENVIRONMENT_FILE": "", "HOOK_HOST_VALUE": "inherited", "DIRECTORY": dir,
+				"OZ_RUN_ID": "run-123", "OZ_WORKSPACE_ROOT": dir,
+				"OZ_ENVIRONMENT_FILE": "", "HOOK_HOST_VALUE": "inherited", "DIRECTORY": dir,
 			}
 			if tc.name == "setup" {
-				want["COGNIX_ENVIRONMENT_FILE"] = envFile
+				want["OZ_ENVIRONMENT_FILE"] = envFile
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("hook environment and directory = %#v, want %#v", got, want)
@@ -88,14 +88,14 @@ func TestWindowsCommandHooks(t *testing.T) {
 	script := filepath.Join(dir, "dispatch script.ps1")
 	payloadFile := filepath.Join(dir, "payload.json")
 	if err := os.WriteFile(script, []byte(`
-if ($env:COGNIX_RUN_ID -ne "task-1" -or $env:OPERATOR_VAR -ne "configured") { exit 10 }
+if ($env:OZ_RUN_ID -ne "task-1" -or $env:OPERATOR_VAR -ne "configured") { exit 10 }
 [IO.File]::WriteAllText($env:PAYLOAD_FILE, [Console]::In.ReadToEnd())
 `), 0600); err != nil {
 		t.Fatal(err)
 	}
 	backend := newTestCommandBackend(t, CommandBackendConfig{
 		DispatchCommand: `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "` + script + `"`,
-		CancelCommand:   `if "%COGNIX_RUN_ID%"=="task-1" (exit /b 7) else (exit /b 10)`,
+		CancelCommand:   `if "%OZ_RUN_ID%"=="task-1" (exit /b 7) else (exit /b 10)`,
 		Env: map[string]string{
 			"OPERATOR_VAR": "configured",
 			"PAYLOAD_FILE": payloadFile,
