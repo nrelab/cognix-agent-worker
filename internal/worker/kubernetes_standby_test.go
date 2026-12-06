@@ -142,13 +142,13 @@ func TestKubernetesStandbyExecuteCreatesLabeledJob(t *testing.T) {
 	}
 
 	env := taskContainerEnv(t, job)
-	for _, name := range []string{"COGNIX_RUN_ID", "COGNIX_RUN_ID", "COGNIX_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
+	for _, name := range []string{"OZ_RUN_ID", "COGNIX_RUN_ID", "OZ_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
 		if _, ok := env[name]; ok {
 			t.Fatalf("standby container must not set %s", name)
 		}
 	}
-	if env["COGNIX_WORKER_BACKEND"] != "kubernetes" {
-		t.Fatalf("COGNIX_WORKER_BACKEND = %q, want kubernetes", env["COGNIX_WORKER_BACKEND"])
+	if env["OZ_WORKER_BACKEND"] != "kubernetes" {
+		t.Fatalf("OZ_WORKER_BACKEND = %q, want kubernetes", env["OZ_WORKER_BACKEND"])
 	}
 
 	if job.Spec.ActiveDeadlineSeconds == nil || *job.Spec.ActiveDeadlineSeconds < 80 || *job.Spec.ActiveDeadlineSeconds > 90 {
@@ -305,8 +305,8 @@ func TestKubernetesTaskJobIsUnchangedByStandbySupport(t *testing.T) {
 	if job.Labels[kubernetesTaskIDLabel] != "task-1" {
 		t.Fatalf("task label = %q, want task-1", job.Labels[kubernetesTaskIDLabel])
 	}
-	if env := taskContainerEnv(t, job); env["COGNIX_RUN_ID"] != "task-1" {
-		t.Fatalf("COGNIX_RUN_ID = %q, want task-1", env["COGNIX_RUN_ID"])
+	if env := taskContainerEnv(t, job); env["OZ_RUN_ID"] != "task-1" {
+		t.Fatalf("OZ_RUN_ID = %q, want task-1", env["OZ_RUN_ID"])
 	}
 	if job.Spec.ActiveDeadlineSeconds == nil || *job.Spec.ActiveDeadlineSeconds != 600 {
 		t.Fatalf("activeDeadlineSeconds = %v, want the configured 600", job.Spec.ActiveDeadlineSeconds)

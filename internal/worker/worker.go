@@ -838,7 +838,7 @@ func (w *Worker) prepareTaskParams(assignment *types.TaskAssignmentMessage) *Tas
 	)
 	baseArgs = common.AugmentArgsForTask(task, baseArgs, common.TaskAugmentOptions{
 		IdleOnComplete:   w.config.IdleOnComplete,
-		AdditionalOzArgs: assignment.AdditionalOzArgs,
+		AdditionalCognixArgs: assignment.AdditionalCognixArgs,
 	})
 	if w.config.SessionSharingServerURL != "" {
 		baseArgs = append(baseArgs, "--session-sharing-server-url", w.config.SessionSharingServerURL)

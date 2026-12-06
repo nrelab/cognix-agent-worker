@@ -12,9 +12,9 @@ import (
 	"github.com/nrelab/cognix-agent-worker/internal/metrics"
 )
 
-func writeStandbyOzScript(t *testing.T, body string) string {
+func writeStandbyCognixScript(t *testing.T, body string) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "oz")
+	path := filepath.Join(t.TempDir(), "cognix")
 	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+body+"\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func standbyTaskFailureReason(t *testing.T, err error) metrics.TaskFailureReason
 
 func clearRunIdentityEnv(t *testing.T) {
 	t.Helper()
-	for _, name := range []string{"COGNIX_RUN_ID", "COGNIX_RUN_ID", "COGNIX_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
+	for _, name := range []string{"OZ_RUN_ID", "COGNIX_RUN_ID", "OZ_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
 		t.Setenv(name, "")
 		_ = os.Unsetenv(name)
 	}
@@ -66,7 +66,7 @@ func TestDirectStandbyWorkspaceNameIsPerRun(t *testing.T) {
 	capture := filepath.Join(root, "cwd")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: filepath.Join(root, "workspaces"),
-		OzPath:        writeStandbyOzScript(t, `printf '%s' "$PWD" > "$CAPTURE"`),
+		CognixPath:        writeStandbyCognixScript(t, `printf '%s' "$PWD" > "$CAPTURE"`),
 	})
 
 	var names []string
@@ -103,7 +103,7 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		if env["COGNIX_PREWARMED_SANDBOX_ID"] != "sb-1" {
 			t.Errorf("COGNIX_PREWARMED_SANDBOX_ID = %q, want sb-1", env["COGNIX_PREWARMED_SANDBOX_ID"])
 		}
-		for _, name := range []string{"COGNIX_PREWARMED_SANDBOX_ID", "COGNIX_RUN_ID", "COGNIX_RUN_ID", "COGNIX_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
+		for _, name := range []string{"OZ_PREWARMED_SANDBOX_ID", "OZ_RUN_ID", "COGNIX_RUN_ID", "OZ_EXECUTION_ID", "COGNIX_EXECUTION_ID"} {
 			if _, ok := env[name]; ok {
 				t.Errorf("%s is set in the standby hook environment", name)
 			}
@@ -117,7 +117,7 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		teardownFile := filepath.Join(root, "teardown.env")
 		backend := newStandbyDirectBackend(t, DirectBackendConfig{
 			WorkspaceRoot:   filepath.Join(root, "workspaces"),
-			OzPath:          writeStandbyOzScript(t, "exit 0"),
+			CognixPath:          writeStandbyCognixScript(t, "exit 0"),
 			SetupCommand:    "env > '" + setupFile + "'",
 			TeardownCommand: "env > '" + teardownFile + "'",
 		})
@@ -136,7 +136,7 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		setupFile := filepath.Join(root, "setup.env")
 		backend := newStandbyDirectBackend(t, DirectBackendConfig{
 			WorkspaceRoot: filepath.Join(root, "workspaces"),
-			OzPath:        writeStandbyOzScript(t, "exit 0"),
+			CognixPath:        writeStandbyCognixScript(t, "exit 0"),
 			SetupCommand:  "env > '" + setupFile + "'",
 		})
 
@@ -148,8 +148,8 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if env["COGNIX_RUN_ID"] != "run-1" || env["COGNIX_RUN_ID"] != "run-1" {
-			t.Errorf("run ID = (%q, %q), want run-1 under both names", env["COGNIX_RUN_ID"], env["COGNIX_RUN_ID"])
+		if env["OZ_RUN_ID"] != "run-1" || env["COGNIX_RUN_ID"] != "run-1" {
+			t.Errorf("run ID = (%q, %q), want run-1 under both names", env["OZ_RUN_ID"], env["COGNIX_RUN_ID"])
 		}
 		if _, ok := env["COGNIX_PREWARMED_SANDBOX_ID"]; ok {
 			t.Error("COGNIX_PREWARMED_SANDBOX_ID is set in the task hook environment")
@@ -162,7 +162,7 @@ func TestDirectStandbyRejectsTargetDir(t *testing.T) {
 	ranMarker := filepath.Join(root, "ran")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		TargetDir: t.TempDir(),
-		OzPath:    writeStandbyOzScript(t, `touch "$CAPTURE"`),
+		CognixPath:    writeStandbyCognixScript(t, `touch "$CAPTURE"`),
 	})
 
 	result := backend.ExecuteTask(context.Background(), &TaskParams{
@@ -185,7 +185,7 @@ func TestDirectStandbyRejectsUnsafeID(t *testing.T) {
 	workspaceRoot := filepath.Join(root, "workspaces")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        writeStandbyOzScript(t, "exit 0"),
+		CognixPath:        writeStandbyCognixScript(t, "exit 0"),
 	})
 
 	for _, id := range []string{"../escape", ".", "..", "a/b", `a\b`} {
@@ -215,7 +215,7 @@ func TestDirectStandbyCancellationKillsProcess(t *testing.T) {
 	workspaceRoot := filepath.Join(root, "workspaces")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		OzPath:        writeStandbyOzScript(t, "touch \"$STARTED\"\nexec sleep 60"),
+		CognixPath:        writeStandbyCognixScript(t, "touch \"$STARTED\"\nexec sleep 60"),
 	})
 
 	ctx, cancel := context.WithCancel(context.Background())

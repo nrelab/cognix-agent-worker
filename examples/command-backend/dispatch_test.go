@@ -75,7 +75,7 @@ func TestDispatchScriptTransformsAndPostsPayload(t *testing.T) {
 	var gotRunID, gotContentType string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rawBody, _ = io.ReadAll(r.Body)
-		gotRunID = r.Header.Get("X-Oz-Run-Id")
+		gotRunID = r.Header.Get("X-Cognix-Run-Id")
 		gotContentType = r.Header.Get("Content-Type")
 		w.WriteHeader(http.StatusAccepted)
 	}))
@@ -92,7 +92,7 @@ func TestDispatchScriptTransformsAndPostsPayload(t *testing.T) {
 		t.Errorf("Content-Type = %q, want application/json", gotContentType)
 	}
 	if gotRunID != "task-1" {
-		t.Errorf("X-Oz-Run-Id = %q, want task-1", gotRunID)
+		t.Errorf("X-Cognix-Run-Id = %q, want task-1", gotRunID)
 	}
 
 	var got transformedBody
@@ -171,24 +171,24 @@ func waitForFileContaining(t *testing.T, path, substr string) {
 	t.Fatalf("file %q did not contain %q within timeout", path, substr)
 }
 
-func TestDispatchOzLocalLaunchesBinaryWithBaseArgs(t *testing.T) {
+func TestDispatchCognixLocalLaunchesBinaryWithBaseArgs(t *testing.T) {
 	requirePython(t)
 	dir := t.TempDir()
 
 	// Stub COGNIX_BIN appends its argv and a forwarded env var on each invocation:
 	// once for the run itself, then for the report-shutdown call.
 	invocation := filepath.Join(dir, "invocation.txt")
-	stub := filepath.Join(dir, "oz-stub.sh")
+	stub := filepath.Join(dir, "cognix-stub.sh")
 	script := "#!/bin/sh\n{ echo \"argv:$*\"; echo \"WITH_LOCAL_SERVER=$WITH_LOCAL_SERVER\"; } >> \"" + invocation + "\"\n"
 	if err := os.WriteFile(stub, []byte(script), 0o755); err != nil {
 		t.Fatalf("failed to write stub: %v", err)
 	}
 
-	cmd := exec.Command("python3", "dispatch-oz-local.py")
+	cmd := exec.Command("python3", "dispatch-cognix-local.py")
 	cmd.Env = append(os.Environ(), "COGNIX_BIN="+stub, "COGNIX_LOCAL_RUN_LOG_DIR="+dir)
 	cmd.Stdin = strings.NewReader(`{"run_id":"task-1","base_args":["agent","run","--task-id","task-1"],"env":{"WITH_LOCAL_SERVER":"1"}}`)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("dispatch-oz-local.py failed: %v\n%s", err, out)
+		t.Fatalf("dispatch-cognix-local.py failed: %v\n%s", err, out)
 	}
 
 	// The launched (detached) wrapper writes asynchronously: the run's argv
@@ -213,9 +213,9 @@ func TestDispatchOzLocalLaunchesBinaryWithBaseArgs(t *testing.T) {
 	waitForFile(t, filepath.Join(dir, "payload-task-1.json"))
 }
 
-func TestDispatchOzLocalRequiresOzBin(t *testing.T) {
+func TestDispatchCognixLocalRequiresCognixBin(t *testing.T) {
 	requirePython(t)
-	cmd := exec.Command("python3", "dispatch-oz-local.py")
+	cmd := exec.Command("python3", "dispatch-cognix-local.py")
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH")}
 	cmd.Stdin = strings.NewReader(`{"run_id":"t","base_args":["agent","run"]}`)
 	if err := cmd.Run(); err == nil {

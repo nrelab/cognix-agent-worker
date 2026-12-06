@@ -741,7 +741,7 @@ func TestStandbyTaskParams(t *testing.T) {
 		}
 	}
 	for _, entry := range params.EnvVars {
-		for _, forbidden := range []string{"TASK_ID=", "COGNIX_RUN_ID=", "COGNIX_RUN_ID=", "COGNIX_EXECUTION_ID=", "COGNIX_EXECUTION_ID="} {
+		for _, forbidden := range []string{"TASK_ID=", "OZ_RUN_ID=", "COGNIX_RUN_ID=", "OZ_EXECUTION_ID=", "COGNIX_EXECUTION_ID="} {
 			if strings.HasPrefix(entry, forbidden) {
 				t.Errorf("EnvVars contains run identity variable %q", entry)
 			}

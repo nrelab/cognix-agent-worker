@@ -366,11 +366,11 @@ func mergeConfig(fileConfig *config.FileConfig) (worker.Config, error) {
 			mergedEnv[k] = v
 		}
 
-		var workspaceRoot, targetDir, ozPath, setupCmd, teardownCmd string
+		var workspaceRoot, targetDir, cognixPath, setupCmd, teardownCmd string
 		if fileConfig != nil && fileConfig.Backend.Direct != nil {
 			workspaceRoot = fileConfig.Backend.Direct.WorkspaceRoot
 			targetDir = fileConfig.Backend.Direct.TargetDir
-			ozPath = fileConfig.Backend.Direct.OzPath
+			cognixPath = fileConfig.Backend.Direct.CognixPath
 			setupCmd = fileConfig.Backend.Direct.SetupCommand
 			teardownCmd = fileConfig.Backend.Direct.TeardownCommand
 		}
@@ -383,7 +383,7 @@ func mergeConfig(fileConfig *config.FileConfig) (worker.Config, error) {
 		wc.Direct = &worker.DirectBackendConfig{
 			WorkspaceRoot:   workspaceRoot,
 			TargetDir:       targetDir,
-			OzPath:          ozPath,
+			CognixPath:          cognixPath,
 			SetupCommand:    setupCmd,
 			TeardownCommand: teardownCmd,
 			NoCleanup:       noCleanup,

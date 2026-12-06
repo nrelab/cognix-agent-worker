@@ -39,16 +39,16 @@ func TestDirectMetadataEnvironment(t *testing.T) {
 	}{
 		{name: "available before setup", setup: `test "$COGNIX_METADATA_TICKET_ID" = "ABC-123" && test "${COGNIX_METADATA_EMPTY+x}" = x && test -z "$COGNIX_METADATA_EMPTY"`},
 		{name: "configured collision", config: map[string]string{"COGNIX_METADATA_TICKET_ID": "configured"}, wantError: true},
-		{name: "setup output collision", setup: `printf '%s\n' 'COGNIX_METADATA_TICKET_ID=changed' > "$COGNIX_ENVIRONMENT_FILE"`, wantError: true},
+		{name: "setup output collision", setup: `printf '%s\n' 'COGNIX_METADATA_TICKET_ID=changed' > "$OZ_ENVIRONMENT_FILE"`, wantError: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			cognix := filepath.Join(dir, "oz")
-			if err := os.WriteFile(oz, []byte("#!/bin/sh\ntest \"$COGNIX_METADATA_TICKET_ID\" = ABC-123\n"), 0o755); err != nil {
+			cognix := filepath.Join(dir, "cognix")
+			if err := os.WriteFile(cognix, []byte("#!/bin/sh\ntest \"$COGNIX_METADATA_TICKET_ID\" = ABC-123\n"), 0o755); err != nil {
 				t.Fatal(err)
 			}
 			backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
-				OzPath: oz, WorkspaceRoot: filepath.Join(dir, "workspace"), Env: tc.config, SetupCommand: tc.setup,
+				CognixPath: cognix, WorkspaceRoot: filepath.Join(dir, "workspace"), Env: tc.config, SetupCommand: tc.setup,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -105,7 +105,7 @@ func TestKubernetesSetupOutputCannotOverwriteMetadata(t *testing.T) {
 	}
 	script := strings.Replace(kubernetesTaskWrapperScript([]string{"COGNIX_METADATA_EMPTY="}), `exec /agent/entrypoint.sh "$@"`, "exit 0", 1)
 	cmd := exec.Command("/bin/sh", "-c", script)
-	cmd.Env = append(os.Environ(), "COGNIX_ENVIRONMENT_FILE="+envFile, "COGNIX_METADATA_EMPTY=")
+	cmd.Env = append(os.Environ(), "OZ_ENVIRONMENT_FILE="+envFile, "COGNIX_METADATA_EMPTY=")
 	output, err := cmd.CombinedOutput()
 	if err == nil || !strings.Contains(string(output), "COGNIX_METADATA_EMPTY") {
 		t.Fatalf("expected readonly metadata failure, err=%v output=%s", err, output)
@@ -179,7 +179,7 @@ func TestKubernetesSetupCanAssignNonMetadataNames(t *testing.T) {
 				`test "$COGNIX_METADATA_PHANTOM" = configured && test "$COGNIX_METADATA_OPERATOR" = changed`, 1)
 			cmd := exec.Command("/bin/sh", "-c", script)
 			cmd.Env = append(os.Environ(), tc.taskEnv...)
-			cmd.Env = append(cmd.Env, "COGNIX_ENVIRONMENT_FILE="+envFile, "COGNIX_METADATA_OPERATOR=before")
+			cmd.Env = append(cmd.Env, "OZ_ENVIRONMENT_FILE="+envFile, "COGNIX_METADATA_OPERATOR=before")
 			if output, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("setup rejected an uninjected name: err=%v output=%s", err, output)
 			}

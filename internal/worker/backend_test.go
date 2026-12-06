@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// unpairedCOGNIXNames have no COGNIX_ spelling.
+// unpairedCOGNIXNames have no OZ_ spelling.
 var unpairedCOGNIXNames = map[string]bool{"COGNIX_PREWARMED_SANDBOX_ID": true}
 
 // Nothing derives the COGNIX_ names any more: each set site writes both outright. This is the
@@ -37,9 +37,9 @@ func TestBackendEnvPairsEveryOZName(t *testing.T) {
 					}
 					continue
 				}
-				suffix, isCOGNIX  := strings.CutPrefix(envName, "COGNIX_")
-				if !isCOGNIX  {
-					// Something like GIT_CONFIG_GLOBAL, which has no COGNIX_/COGNIX_ spelling.
+				suffix, isOZ := strings.CutPrefix(envName, "OZ_")
+				if !isOZ {
+					// Something like GIT_CONFIG_GLOBAL, which has no OZ_/COGNIX_ spelling.
 					continue
 				}
 				ozNames++
@@ -49,12 +49,12 @@ func TestBackendEnvPairsEveryOZName(t *testing.T) {
 				}
 			}
 			if ozNames == 0 {
-				t.Errorf("no COGNIX_ variables in this environment, so the assertion above proves nothing")
+				t.Errorf("no OZ_ variables in this environment, so the assertion above proves nothing")
 			}
-			// Counting both directions catches a COGNIX_ name left behind after its COGNIX_
+			// Counting both directions catches a COGNIX_ name left behind after its OZ_
 			// counterpart was renamed or removed, which the per-name check above cannot see.
 			if ozNames != cognixNames {
-				t.Errorf("%d COGNIX_ names but %d COGNIX_ names; every one should be paired", ozNames, cognixNames)
+				t.Errorf("%d OZ_ names but %d COGNIX_ names; every one should be paired", ozNames, cognixNames)
 			}
 		})
 	}
@@ -67,9 +67,9 @@ func TestConcatEnvVars(t *testing.T) {
 		workerBackendEnvVars(directBackendTypeName),
 	)
 	want := []string{
+		"OZ_RUN_ID=task-1",
 		"COGNIX_RUN_ID=task-1",
-		"COGNIX_RUN_ID=task-1",
-		"COGNIX_WORKER_BACKEND=direct",
+		"OZ_WORKER_BACKEND=direct",
 		"COGNIX_WORKER_BACKEND=direct",
 	}
 	if len(got) != len(want) {

@@ -34,7 +34,7 @@ func TestKubernetesTaskJobNameEmbedsFullRunIDAndExecSuffix(t *testing.T) {
 	execID := "019f5df0-aaaa-bbbb-cccc-abcdef012345"
 
 	name := kubernetesTaskJobName(runID, execID)
-	want := "oz-task-019f5de4-bfd1-762e-92ed-199c971abcba-exec-ef012345"
+	want := "cognix-task-019f5de4-bfd1-762e-92ed-199c971abcba-exec-ef012345"
 	if name != want {
 		t.Fatalf("job name = %q, want %q", name, want)
 	}
@@ -50,15 +50,15 @@ func TestKubernetesTaskJobNameEmbedsFullRunIDAndExecSuffix(t *testing.T) {
 }
 
 func TestKubernetesTaskJobNameFallsBackForEmptyIDs(t *testing.T) {
-	if name := kubernetesTaskJobName("", ""); name != "oz-task-run-exec-exec" {
-		t.Fatalf("job name = %q, want %q", name, "oz-task-run-exec-exec")
+	if name := kubernetesTaskJobName("", ""); name != "cognix-task-run-exec-exec" {
+		t.Fatalf("job name = %q, want %q", name, "cognix-task-run-exec-exec")
 	}
 }
 
 func TestKubernetesTaskJobNameSanitizesIDs(t *testing.T) {
 	// Uppercase and non-DNS characters are lowercased/replaced; short IDs are used in full.
-	if name := kubernetesTaskJobName("RUN_1", "exec.2"); name != "oz-task-run-1-exec-exec-2" {
-		t.Fatalf("job name = %q, want %q", name, "oz-task-run-1-exec-exec-2")
+	if name := kubernetesTaskJobName("RUN_1", "exec.2"); name != "cognix-task-run-1-exec-exec-2" {
+		t.Fatalf("job name = %q, want %q", name, "cognix-task-run-1-exec-exec-2")
 	}
 }
 
@@ -132,7 +132,7 @@ func TestKubernetesSidecarMaterializationScriptMatchesExpectedShell(t *testing.T
 func TestKubernetesTaskWrapperScriptDelegatesToEntrypoint(t *testing.T) {
 	script := kubernetesTaskWrapperScript(nil)
 	requiredSnippets := []string{
-		". \"$COGNIX_ENVIRONMENT_FILE\"",
+		". \"$OZ_ENVIRONMENT_FILE\"",
 		"exec /agent/entrypoint.sh \"$@\"",
 	}
 	for _, snippet := range requiredSnippets {
@@ -1062,21 +1062,21 @@ func TestExecuteTaskMixesImageAndCopyVolumes(t *testing.T) {
 	for _, env := range taskContainer.Env {
 		envMap[env.Name] = env.Value
 	}
-	if envMap["COGNIX_RUN_ID"] != "task-1" {
-		t.Fatalf("COGNIX_RUN_ID = %q, want %q", envMap["COGNIX_RUN_ID"], "task-1")
+	if envMap["OZ_RUN_ID"] != "task-1" {
+		t.Fatalf("OZ_RUN_ID = %q, want %q", envMap["OZ_RUN_ID"], "task-1")
 	}
-	// Every well-known COGNIX_ variable on the Job's task container carries a COGNIX_ alias with
+	// Every well-known OZ_ variable on the Job's task container carries a COGNIX_ alias with
 	// the same value; the setup init container inherits this env, so it is covered too.
-	for _, name := range []string{"COGNIX_RUN_ID", "COGNIX_WORKER_BACKEND", "COGNIX_WORKSPACE_ROOT", "COGNIX_ENVIRONMENT_FILE"} {
+	for _, name := range []string{"OZ_RUN_ID", "OZ_WORKER_BACKEND", "OZ_WORKSPACE_ROOT", "OZ_ENVIRONMENT_FILE"} {
 		if envMap[name] == "" {
 			t.Fatalf("%s is unset, so its alias proves nothing", name)
 		}
-		if alias := "COGNIX_" + strings.TrimPrefix(name, "COGNIX_"); envMap[alias] != envMap[name] {
+		if alias := "COGNIX_" + strings.TrimPrefix(name, "OZ_"); envMap[alias] != envMap[name] {
 			t.Fatalf("%s = %q, want it to mirror %s = %q", alias, envMap[alias], name, envMap[name])
 		}
 	}
-	if _, ok := envMap["COGNIX_EXECUTION_ID"]; ok {
-		t.Fatal("expected COGNIX_EXECUTION_ID to be omitted from task container env")
+	if _, ok := envMap["OZ_EXECUTION_ID"]; ok {
+		t.Fatal("expected OZ_EXECUTION_ID to be omitted from task container env")
 	}
 	var taskSidecarMount *corev1.VolumeMount
 	for i := range taskContainer.VolumeMounts {
@@ -1252,8 +1252,8 @@ func TestExecuteTaskUsesCopyInitContainersByDefault(t *testing.T) {
 	for _, env := range taskContainer.Env {
 		envMap[env.Name] = env.Value
 	}
-	if _, ok := envMap["COGNIX_EXECUTION_ID"]; ok {
-		t.Fatal("expected fallback COGNIX_EXECUTION_ID to be omitted from task container env")
+	if _, ok := envMap["OZ_EXECUTION_ID"]; ok {
+		t.Fatal("expected fallback OZ_EXECUTION_ID to be omitted from task container env")
 	}
 	var taskSidecarMount *corev1.VolumeMount
 	for i := range taskContainer.VolumeMounts {
@@ -2705,7 +2705,7 @@ func TestRunStartupPreflightFailsOnFailedCreateEvent(t *testing.T) {
 				{
 					Type:    corev1.EventTypeWarning,
 					Reason:  "FailedCreate",
-					Message: "pods \"oz-preflight-abc\" is forbidden: violates PodSecurity \"restricted:latest\"",
+					Message: "pods \"cognix-preflight-abc\" is forbidden: violates PodSecurity \"restricted:latest\"",
 				},
 			},
 		}, nil

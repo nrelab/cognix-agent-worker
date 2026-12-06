@@ -99,7 +99,7 @@ func assertNoRunIdentityEnv(t *testing.T, envVars []string) {
 	for _, entry := range envVars {
 		name, _, _ := strings.Cut(entry, "=")
 		switch name {
-		case "COGNIX_RUN_ID", "COGNIX_RUN_ID", "COGNIX_EXECUTION_ID", "COGNIX_EXECUTION_ID":
+		case "OZ_RUN_ID", "COGNIX_RUN_ID", "OZ_EXECUTION_ID", "COGNIX_EXECUTION_ID":
 			t.Errorf("standby container env contains %s", name)
 		}
 	}
@@ -145,7 +145,7 @@ func TestDockerTaskExecuteTaskKeepsTaskLabels(t *testing.T) {
 	if engine.createName != "" {
 		t.Errorf("task container name = %q, want an engine-generated name", engine.createName)
 	}
-	want := map[string]string{"oz-task-id": "run-1", "oz-execution-id": "exec-1"}
+	want := map[string]string{"cognix-task-id": "run-1", "cognix-execution-id": "exec-1"}
 	if !reflect.DeepEqual(engine.createSpec.Labels, want) {
 		t.Errorf("task labels = %v, want %v", engine.createSpec.Labels, want)
 	}

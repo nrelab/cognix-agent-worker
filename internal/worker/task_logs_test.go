@@ -70,15 +70,15 @@ func taskLogServer(t *testing.T) (*httptest.Server, <-chan string, *atomic.Int32
 func TestSetupEnvironmentCredentialsRedactedInAgentOutput(t *testing.T) {
 	server, payloads, _ := taskLogServer(t)
 	dir := t.TempDir()
-	ozPath := filepath.Join(dir, "oz")
+	cognixPath := filepath.Join(dir, "cognix")
 	script := "#!/bin/sh\ntest \"$CUSTOM_CREDENTIAL\" = generated-credential || exit 2\nprintf 'agent %s\\n' \"$CUSTOM_CREDENTIAL\"\n"
-	if err := os.WriteFile(ozPath, []byte(script), 0700); err != nil {
+	if err := os.WriteFile(cognixPath, []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}
 	backend, err := NewDirectBackend(t.Context(), DirectBackendConfig{
-		OzPath:        ozPath,
+		CognixPath:        cognixPath,
 		WorkspaceRoot: filepath.Join(dir, "workspaces"),
-		SetupCommand:  `printf 'CUSTOM_CREDENTIAL=generated-credential\n' >"$COGNIX_ENVIRONMENT_FILE"`,
+		SetupCommand:  `printf 'CUSTOM_CREDENTIAL=generated-credential\n' >"$OZ_ENVIRONMENT_FILE"`,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -108,11 +108,11 @@ func TestCollectedSubprocessOutputDoesNotWaitForBackgroundChildren(t *testing.T)
 		}},
 		{"agent", func(ctx context.Context, reporter *tasklogs.Reporter, command string) ExecuteResult {
 			dir := t.TempDir()
-			path := filepath.Join(dir, "oz")
+			path := filepath.Join(dir, "cognix")
 			if err := os.WriteFile(path, []byte("#!/bin/sh\n"+command+"\n"), 0700); err != nil {
 				t.Fatal(err)
 			}
-			b := &DirectBackend{ozPath: path, config: DirectBackendConfig{WorkspaceRoot: dir}}
+			b := &DirectBackend{cognixPath: path, config: DirectBackendConfig{WorkspaceRoot: dir}}
 			return b.ExecuteTask(ctx, &TaskParams{TaskID: "run", Logs: reporter})
 		}},
 		{"dispatch", func(ctx context.Context, reporter *tasklogs.Reporter, command string) ExecuteResult {
@@ -240,12 +240,12 @@ func TestDirectTaskLogLifecycle(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			server, payloads, calls := taskLogServer(t)
 			dir := t.TempDir()
-			ozPath := filepath.Join(dir, "oz")
-			if err := os.WriteFile(ozPath, []byte("#!/bin/sh\nprintf 'agent credential:%s\\n' \"$CUSTOM_CREDENTIAL\"\nprintf 'error output\\n' >&2\n"), 0700); err != nil {
+			cognixPath := filepath.Join(dir, "cognix")
+			if err := os.WriteFile(cognixPath, []byte("#!/bin/sh\nprintf 'agent credential:%s\\n' \"$CUSTOM_CREDENTIAL\"\nprintf 'error output\\n' >&2\n"), 0700); err != nil {
 				t.Fatal(err)
 			}
 			backend, err := NewDirectBackend(t.Context(), DirectBackendConfig{
-				OzPath: ozPath, WorkspaceRoot: filepath.Join(dir, "workspaces"), SetupCommand: tc.setup, Env: map[string]string{"CUSTOM_CREDENTIAL": "private-backend-value"},
+				CognixPath: cognixPath, WorkspaceRoot: filepath.Join(dir, "workspaces"), SetupCommand: tc.setup, Env: map[string]string{"CUSTOM_CREDENTIAL": "private-backend-value"},
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -458,7 +458,7 @@ func TestDockerTaskAndSidecarContainerLabels(t *testing.T) {
 		if i > 0 {
 			wantTask, wantExecution = "second-run", "second-execution"
 		}
-		if config.Labels["oz-task-id"] != wantTask || config.Labels["oz-execution-id"] != wantExecution {
+		if config.Labels["cognix-task-id"] != wantTask || config.Labels["cognix-execution-id"] != wantExecution {
 			t.Errorf("missing task labels: %v", config.Labels)
 		}
 		if config.Tty {

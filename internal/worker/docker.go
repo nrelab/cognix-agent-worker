@@ -329,8 +329,8 @@ func (b *DockerBackend) dockerUnitIdentity(params *TaskParams) (map[string]strin
 			StandbyInstanceRef(params.StandbyID)
 	}
 	return map[string]string{
-			"oz-task-id":      params.TaskID,
-			"oz-execution-id": executionIDOrTaskID(params.TaskID, params.ExecutionID),
+			"cognix-task-id":      params.TaskID,
+			"cognix-execution-id": executionIDOrTaskID(params.TaskID, params.ExecutionID),
 		},
 		taskExecution{params.TaskID, params.ExecutionID},
 		""

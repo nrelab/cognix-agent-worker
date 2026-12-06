@@ -64,7 +64,7 @@ func (r *redactor) addEnv(name, value string) {
 	case "TASK_ID", "PATH", "HOME", "SHELL", "USER", "LOGNAME", "TERM", "TMPDIR", "DISPLAY":
 		return
 	}
-	if strings.HasPrefix(name, "COGNIX_") || strings.HasPrefix(name, "COGNIX_") {
+	if strings.HasPrefix(name, "OZ_") || strings.HasPrefix(name, "COGNIX_") {
 		switch name[strings.IndexByte(name, '_')+1:] {
 		case "RUN_ID", "EXECUTION_ID", "WORKER_BACKEND", "WORKSPACE_ROOT", "ENVIRONMENT_FILE", "DOCKER_IMAGE":
 			return

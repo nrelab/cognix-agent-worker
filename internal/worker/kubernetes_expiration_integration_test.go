@@ -34,7 +34,7 @@ func TestJobExpirationWithController(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	namespace, err := client.CoreV1().Namespaces().Create(ctx, &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{GenerateName: "oz-expiration-test-"},
+		ObjectMeta: metav1.ObjectMeta{GenerateName: "cognix-expiration-test-"},
 	}, metav1.CreateOptions{})
 	if err != nil {
 		t.Fatal(err)

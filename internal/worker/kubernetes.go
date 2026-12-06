@@ -42,7 +42,7 @@ const (
 const (
 	defaultKubernetesNamespace       = "default"
 	defaultWorkspaceMountPath        = "/workspace"
-	defaultSetupEnvironmentFile      = "/workspace/.oz-env"
+	defaultSetupEnvironmentFile      = "/workspace/.cognix-env"
 	watchSafetyInterval              = 30 * time.Second
 	defaultUnschedulableFailureDelay = 10 * time.Minute
 	startupPreflightPollInterval     = 500 * time.Millisecond
@@ -53,12 +53,12 @@ const (
 	defaultJobTTLSecondsAfterFinish  = int32(24 * 60 * 60)
 	startupPreflightImageVolumeName  = "preflight-image"
 	startupPreflightImageMountPath   = "/preflight-image"
-	kubernetesWorkerIDLabel          = "oz-worker-id"
-	kubernetesWorkerHashLabel        = "oz-worker-hash"
-	kubernetesTaskIDLabel            = "oz-task-id"
-	kubernetesTaskHashLabel          = "oz-task-hash"
-	kubernetesExecutionIDLabel       = "oz-execution-id"
-	kubernetesExecutionHashLabel     = "oz-execution-hash"
+	kubernetesWorkerIDLabel          = "cognix-worker-id"
+	kubernetesWorkerHashLabel        = "cognix-worker-hash"
+	kubernetesTaskIDLabel            = "cognix-task-id"
+	kubernetesTaskHashLabel          = "cognix-task-hash"
+	kubernetesExecutionIDLabel       = "cognix-execution-id"
+	kubernetesExecutionHashLabel     = "cognix-execution-hash"
 
 	// Task pod container names. kubernetesSetupPhaseTracker keys its phase
 	// reporting on these, so both the pod-spec construction below and the
@@ -107,7 +107,7 @@ func kubernetesWorkerOwnedEnvVars() []string {
 
 // kubernetesTaskOwnedEnvVars returns exactly the worker-owned variables this backend puts on
 // the task container — no operator TaskEnv and no server-supplied task env.
-// TestBackendEnvPairsEveryOZName runs its pairing assertion over these, so a variable added
+// TestBackendEnvPairsEveryCOGNIXName runs its pairing assertion over these, so a variable added
 // here under only one of its two names fails the build.
 func kubernetesTaskOwnedEnvVars(taskID string) []string {
 	return concatEnvVars(
@@ -416,7 +416,7 @@ func (b *KubernetesBackend) ExecuteTask(ctx context.Context, params *TaskParams)
 			"/bin/sh",
 			"-c",
 			kubernetesTaskWrapperScript(params.EnvVars),
-			"oz-task",
+			"cognix-task",
 		},
 		Args:         params.BaseArgs,
 		Env:          mainEnvVars,
@@ -1270,7 +1270,7 @@ func (b *KubernetesBackend) startupPreflightJob(useImageVolumes bool) *batchv1.J
 	}
 	job := &batchv1.Job{
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("oz-preflight-%s-%d", kubernetesLabelHash(b.config.WorkerID), time.Now().UnixNano()),
+			Name:      fmt.Sprintf("cognix-preflight-%s-%d", kubernetesLabelHash(b.config.WorkerID), time.Now().UnixNano()),
 			Namespace: b.config.Namespace,
 		},
 		Spec: batchv1.JobSpec{
@@ -1666,9 +1666,9 @@ func copyStringMap(values map[string]string) map[string]string {
 // 63-character limit for the job-name label the controller stamps on Pods.
 const taskJobExecIDSuffixLen = 8
 
-// kubernetesTaskJobName builds the task Job name as oz-task-<run>-exec-<exec-suffix>.
+// kubernetesTaskJobName builds the task Job name as cognix-task-<run>-exec-<exec-suffix>.
 // The Job controller appends a random suffix when it creates the task Pod, so the Pod
-// name becomes oz-task-<run>-exec-<exec-suffix>-<random>. The full run ID is embedded so
+// name becomes cognix-task-<run>-exec-<exec-suffix>-<random>. The full run ID is embedded so
 // Jobs and Pods stay greppable by run, while a short execution-ID suffix keeps the name
 // unique across re-executions of the same run. The run fragment is truncated only as a
 // defensive fallback so the name stays within the 63-character limit; a standard
@@ -1679,7 +1679,7 @@ func kubernetesTaskJobName(runID, executionID string) string {
 		execFragment = "exec"
 	}
 
-	const prefix, sep = "oz-task-", "-exec-"
+	const prefix, sep = "cognix-task-", "-exec-"
 	maxRunLen := 63 - len(prefix) - len(sep) - len(execFragment)
 	if maxRunLen < 0 {
 		maxRunLen = 0
@@ -1782,9 +1782,9 @@ func kubernetesTaskWrapperScript(taskEnv []string) string {
 		}
 	}
 	return strings.Join(append(lines, []string{
-		"if [ -f \"$COGNIX_ENVIRONMENT_FILE\" ]; then",
+		"if [ -f \"$OZ_ENVIRONMENT_FILE\" ]; then",
 		"  set -a",
-		"  . \"$COGNIX_ENVIRONMENT_FILE\"",
+		"  . \"$OZ_ENVIRONMENT_FILE\"",
 		"  set +a",
 		"fi",
 		"",
