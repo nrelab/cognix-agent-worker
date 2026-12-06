@@ -1,0 +1,93 @@
+name: Update Homebrew formula
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to publish to Homebrew
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Release tag to publish to Homebrew
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: update-homebrew-formula-${{ inputs.release_tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  update-formula:
+    runs-on: namespace-profile-ubuntu-small
+    permissions:
+      id-token: write # octo-sts/action exchanges the job's OIDC token for a scoped GitHub token
+    steps:
+      - name: Mint homebrew-cognix token
+        id: app_token
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: nrelab/homebrew-cognix
+          identity: cognix-agent-worker-formula-bump
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@f8d4222eb633e65c2a0157383cf80861fc7fae7f # 2026.09.07.1
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          brew-gh-api-token: ${{ steps.app_token.outputs.token }}
+
+      - name: Tap Homebrew repository
+        run: brew tap nrelab/cognix
+
+      - name: Trust Homebrew repository
+        run: brew trust nrelab/cognix
+
+      - name: Configure git identity for the octo-sts bot
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          bot_login="octo-sts[bot]"
+          bot_id="$(gh api "/users/${bot_login}" --jq .id)"
+          git config --global user.name "${bot_login}"
+          git config --global user.email "${bot_id}+${bot_login}@users.noreply.github.com"
+
+      - name: Wait for livecheck to observe release
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Unexpected release tag: ${RELEASE_TAG}"
+            exit 1
+          fi
+
+          expected_version="${RELEASE_TAG#v}"
+          for attempt in 1 2 3 4 5; do
+            latest_version="$(brew livecheck \
+              --quiet \
+              --json \
+              --formula \
+              nrelab/cognix/cognix-agent-worker |
+              jq -r '.[0].version.latest')"
+            if [[ "${latest_version}" == "${expected_version}" ]]; then
+              exit 0
+            fi
+
+            echo "Livecheck returned ${latest_version}; waiting for ${expected_version}."
+            if (( attempt < 5 )); then
+              sleep "$((attempt * 5))"
+            fi
+          done
+
+          echo "::error::Livecheck did not observe release ${RELEASE_TAG}."
+          exit 1
+
+      - name: Open version bump pull request
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ steps.app_token.outputs.token }}
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: brew bump --open-pr --no-fork --formula nrelab/cognix/cognix-agent-worker

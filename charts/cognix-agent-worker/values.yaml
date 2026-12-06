@@ -1,0 +1,190 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: nrelab/cognix-agent-worker
+  # Set this explicitly to a published immutable worker image tag for each
+  # install, e.g. v2026-06-01-10-09-37. Avoid using the mutable `latest` tag for
+  # production self-hosted workers.
+  tag: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+rbac:
+  create: true
+
+cognix:
+  apiKeySecret:
+    create: false
+    name: cognix-agent-worker
+    key: COGNIX_API_KEY
+    value: ""
+  webSocketURL: wss://cognix.cognix.khulnasoft.com  /api/v1/selfhosted/worker/ws
+  serverRootURL: https://app.cognix.khulnasoft.com  
+
+worker:
+  workerId: ""
+  logLevel: info
+  # False retains finished Jobs indefinitely (no TTL). True deletes successful
+  # Jobs immediately and retains failed Jobs for kubernetesBackend.ttlSecondsAfterFinished.
+  # Abandoned executions are expired, retaining the Job but not active Pods.
+  # Cancellation deletes Jobs; worker shutdown preserves them.
+  cleanup: true
+  maxConcurrentTasks: 0
+  collectTaskLogs: true
+  idleOnComplete: ""
+  extraArgs: []
+  extraEnv: []
+  deploymentAnnotations: {}
+  podAnnotations: {}
+  podLabels: {}
+  # Bounded grace period for worker pod termination. The Kubernetes backend
+  # preserves active task Jobs when the worker pod is disrupted, so this only
+  # needs to cover WebSocket close and metrics shutdown.
+  terminationGracePeriodSeconds: 30
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  # Liveness probe for the long-lived worker process. The default checks that
+  # PID 1 is still running. Override with an httpGet probe if you add a health
+  # endpoint to the worker.
+  livenessProbe:
+    exec:
+      command: ["/bin/sh", "-c", "kill -0 1"]
+    initialDelaySeconds: 10
+    periodSeconds: 30
+    failureThreshold: 3
+  # Conservative starting requests for the long-lived worker Deployment.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+kubernetesBackend:
+  namespace: ""
+  # Match client-go defaults; zero also uses these SDK defaults.
+  clientConfig:
+    QPS: 5
+    burst: 10
+  defaultImage: ""
+  imagePullPolicy: IfNotPresent
+  # null auto-detects image-volume support with the startup preflight. Set true
+  # to require image volumes or false to always use the legacy copy path.
+  useImageVolumes: null
+  preflightImage: ""
+  # Positive Go duration for each startup preflight wait (for example, "5m"
+  # for cold autoscaled nodes). Empty leaves the worker default of 15s.
+  preflightTimeout: ""
+  sidecarImage: ""
+  # Mapping from Cognix-provided sidecar images to mirrored repositories. If the destination
+  # repository includes a tag or digest, that takes precedence over any server-provided
+  # version.
+  sidecarImageMappings: {}
+  setupCommand: ""
+  teardownCommand: ""
+  extraLabels: {}
+  extraAnnotations: {}
+  # Hard wall-clock cap on how long a single task Job (and its pod) may run
+  # before Kubernetes terminates it and marks the Job failed with a
+  # DeadlineExceeded condition. This is a safety backstop against tasks whose
+  # process never exits, so worker pods cannot linger indefinitely.
+  # Defaults to 8h (28800s); set to null to disable the cap.
+  activeDeadlineSeconds: 28800
+  # How long finished task Jobs that the worker leaves in place are retained before
+  # the Kubernetes Job TTL controller deletes them (and their pods). This covers
+  # failed task Jobs, which are kept for post-mortem debugging, and Jobs orphaned by
+  # worker disruption. Successful task Jobs are deleted immediately by the worker, so
+  # this does not keep them around. Defaults to 24h (86400s). When worker.cleanup=false
+  # the worker sets no TTL, so these Jobs remain indefinitely.
+  ttlSecondsAfterFinished: 86400
+  workspaceSizeLimit: ""
+  # Optional: give each task pod a dedicated volume (a generic ephemeral volume,
+  # provisioned with the pod and deleted with it) for what the task writes, so that
+  # it does not count against the pod's ephemeral-storage limit. Enabled by setting
+  # baseSize; cannot be combined with workspaceSizeLimit.
+  # The size is baseSize plus sizePerComputeUnit for each compute unit of the task
+  # container (1 vCPU or 2 GiB of memory, whichever count is larger). An empty
+  # storageClass uses the cluster default. Requires dynamic volume provisioning and
+  # permission to run a root init container.
+  # paths lists the absolute paths in the task container to back with the volume.
+  # Empty means /workspace alone. A non-empty list must include /workspace and may
+  # add directories that grow outside it, such as the task user's home directory
+  # (package and build caches) and /tmp, for example
+  # ["/workspace", "/home/agent", "/tmp"]. Copied sidecars are stored on the volume
+  # as well, and the size above covers all of it.
+  # kubernetesBackend.workspaceVolume, the former name of this block, is still
+  # honoured when taskVolume is not set.
+  taskVolume:
+    baseSize: ""
+    storageClass: ""
+    sizePerComputeUnit: ""
+    paths: []
+  unschedulableTimeout: "10m"
+  # Optional: raw Kubernetes PodSpec YAML for task Jobs. Configure task-pod
+  # scheduling, serviceAccountName, imagePullSecrets, resources, and env here
+  # using standard K8s syntax (e.g. containers[].env with valueFrom.secretKeyRef).
+  # Note: when a run's runner specifies an instance shape, the worker sets the task
+  # container's CPU/memory requests and limits from that shape per run, overriding any
+  # matching resources set on the "task" container here (other entries are preserved).
+  podTemplate: {}
+  # Optional: cpu/memory requests and limits applied to the startup preflight
+  # Job containers. When omitted the worker applies default resource constraints.
+  # Example:
+  #   preflightResources:
+  #     requests:
+  #       cpu: 10m
+  #       memory: 16Mi
+  #     limits:
+  #       cpu: 100m
+  #       memory: 64Mi
+  preflightResources: {}
+
+# Metrics export uses the OpenTelemetry autoexport package, so the operator
+# selects the exporter via standard OpenTelemetry environment variables. When
+# `metrics.enabled` is false the worker emits no metrics, matching the
+# pre-existing behavior.
+metrics:
+  enabled: false
+  # Exporter to enable. Supported: prometheus | otlp | console | none.
+  # When set to prometheus, the worker exposes /metrics on `metrics.port`.
+  # When set to otlp, configure OTEL_EXPORTER_OTLP_ENDPOINT (and friends) via
+  # `metrics.extraEnv` below.
+  exporter: prometheus
+  # Port served by the embedded Prometheus exporter. Ignored for otlp/console.
+  port: 9464
+  # Extra environment variables forwarded to the worker container, e.g. to
+  # configure the OTLP endpoint:
+  #   - name: OTEL_EXPORTER_OTLP_ENDPOINT
+  #     value: http://otel-collector.observability.svc:4318
+  extraEnv: []
+  service:
+    create: true
+    type: ClusterIP
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9464"
+      prometheus.io/path: "/metrics"
+  # Optional Prometheus Operator PodMonitor for clusters that prefer
+  # PodMonitor/ServiceMonitor over scrape annotations. Disabled by default to
+  # avoid requiring monitoring.coreos.com CRDs at install time.
+  podMonitor:
+    create: false
+    interval: 30s
+    scrapeTimeout: 10s
+    additionalLabels: {}

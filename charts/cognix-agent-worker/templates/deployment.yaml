@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cognix-agent-worker.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cognix-agent-worker.labels" . | nindent 4 }}
+  {{- with .Values.worker.deploymentAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "cognix-agent-worker.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cognix-agent-worker.selectorLabels" . | nindent 8 }}
+        {{- with .Values.worker.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if .Values.cognix.apiKeySecret.create }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.worker.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
+      serviceAccountName: {{ include "cognix-agent-worker.serviceAccountName" . }}
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: cognix-agent-worker
+          image: "{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --config-file
+            - /etc/cognix-agent-worker/config.yaml
+            - --backend
+            - kubernetes
+            - --log-level
+            - {{ .Values.worker.logLevel | quote }}
+            - --web-socket-url
+            - {{ .Values.cognix.webSocketURL | quote }}
+            - --server-root-url
+            - {{ .Values.cognix.serverRootURL | quote }}
+            {{- range .Values.worker.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
+          env:
+            - name: COGNIX_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cognix-agent-worker.apiKeySecretName" . }}
+                  key: {{ .Values.cognix.apiKeySecret.key }}
+            {{- with .Values.worker.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.metrics.enabled }}
+            - name: OTEL_METRICS_EXPORTER
+              value: {{ .Values.metrics.exporter | quote }}
+            {{- if eq .Values.metrics.exporter "prometheus" }}
+            # Bind to all interfaces inside the pod so the kubelet/Prometheus
+            # can scrape the worker via the Service. The autoexport default
+            # of localhost would only be reachable from inside the container.
+            - name: OTEL_EXPORTER_PROMETHEUS_HOST
+              value: "0.0.0.0"
+            - name: OTEL_EXPORTER_PROMETHEUS_PORT
+              value: {{ .Values.metrics.port | quote }}
+            {{- end }}
+            {{- with .Values.metrics.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- else }}
+            # The worker defaults an unset exporter to OTLP, so disabling
+            # chart-managed metrics must explicitly disable metric export.
+            - name: OTEL_METRICS_EXPORTER
+              value: "none"
+            {{- end }}
+          {{- if and .Values.metrics.enabled (eq .Values.metrics.exporter "prometheus") }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/cognix-agent-worker
+              readOnly: true
+          {{- with .Values.worker.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.worker.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.worker.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "cognix-agent-worker.fullname" . }}-config
+      {{- with .Values.worker.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

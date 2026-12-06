@@ -1,0 +1,13 @@
+worker_id: my-worker
+cleanup: true
+max_concurrent_tasks: 1
+backend:
+  direct:
+    workspace_root: /srv/cognix/workspaces
+    cognix_path: /usr/local/bin/cognix
+    setup_command: /opt/cognix/setup.sh
+    teardown_command: /opt/cognix/teardown.sh
+    environment:
+      - name: BUILD_MODE
+        value: debug
+      - name: MY_SECRET

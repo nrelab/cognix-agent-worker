@@ -1,0 +1,12 @@
+worker_id: my-worker
+backend:
+  command:
+    dispatch_command: python3 /opt/cognix/dispatch.py
+    cancel_command: python3 /opt/cognix/cancel.py
+    dispatch_timeout: 60s
+    environment:
+      - name: COGNIX_DISPATCH_URL
+        value: https://my-runtime.internal/cognix/dispatch
+      - name: COGNIX_CANCEL_URL
+        value: https://my-runtime.internal/cognix/cancel
+      - name: COGNIX_DISPATCH_AUTH_HEADER
