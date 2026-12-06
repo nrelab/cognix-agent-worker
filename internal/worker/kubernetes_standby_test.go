@@ -129,10 +129,10 @@ func TestKubernetesStandbyExecuteCreatesLabeledJob(t *testing.T) {
 		t.Fatalf("job name = %q, want %q", job.Name, "cognix-prewarm-sb-1")
 	}
 	wantLabels := map[string]string{
-		kubernetesWorkerIDLabel:     "worker-a",
-		kubernetesWorkerHashLabel:   kubernetesLabelHash("Worker A"),
+		kubernetesWorkerIDLabel:       "worker-a",
+		kubernetesWorkerHashLabel:     kubernetesLabelHash("Worker A"),
 		"cognix-prewarmed-sandbox-id": "sb-1",
-		"team":                      "infra",
+		"team":                        "infra",
 	}
 	if !reflect.DeepEqual(job.Labels, wantLabels) {
 		t.Fatalf("job labels = %v, want %v", job.Labels, wantLabels)

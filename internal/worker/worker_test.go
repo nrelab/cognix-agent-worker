@@ -114,7 +114,7 @@ func TestNewAcceptsOneShotDirectBackend(t *testing.T) {
 		BackendType: "direct",
 		OneShot:     true,
 		Direct: &DirectBackendConfig{
-			CognixPath:        cognixPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 		},
 	})
@@ -764,7 +764,7 @@ func TestOneShotRunDrainsAndClosesProtocolBeforeReturning(t *testing.T) {
 		BackendType:   "direct",
 		OneShot:       true,
 		Direct: &DirectBackendConfig{
-			CognixPath:        cognixPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 		},
 	})
@@ -931,7 +931,7 @@ func TestOneShotReconnectsBeforeTaskCompletion(t *testing.T) {
 		BackendType:   "direct",
 		OneShot:       true,
 		Direct: &DirectBackendConfig{
-			CognixPath:        cognixPath,
+			CognixPath:    cognixPath,
 			WorkspaceRoot: filepath.Join(testDir, "workspaces"),
 			Env:           map[string]string{"RELEASE_FILE": releaseFile},
 		},
@@ -1274,8 +1274,8 @@ func TestPrepareTaskParamsAdditionalCognixArgs(t *testing.T) {
 	t.Run("forwards server supplemental cognix args", func(t *testing.T) {
 		w := newWorker()
 		params := w.prepareTaskParams(&types.TaskAssignmentMessage{
-			TaskID:           "task-skip",
-			Task:             &types.Task{ID: "task-skip"},
+			TaskID:               "task-skip",
+			Task:                 &types.Task{ID: "task-skip"},
 			AdditionalCognixArgs: []string{"--skip-initial-turn"},
 		})
 		if !containsSkipInitialTurn(params.BaseArgs) {

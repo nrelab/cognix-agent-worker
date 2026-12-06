@@ -66,7 +66,7 @@ func TestDirectStandbyWorkspaceNameIsPerRun(t *testing.T) {
 	capture := filepath.Join(root, "cwd")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: filepath.Join(root, "workspaces"),
-		CognixPath:        writeStandbyCognixScript(t, `printf '%s' "$PWD" > "$CAPTURE"`),
+		CognixPath:    writeStandbyCognixScript(t, `printf '%s' "$PWD" > "$CAPTURE"`),
 	})
 
 	var names []string
@@ -117,7 +117,7 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		teardownFile := filepath.Join(root, "teardown.env")
 		backend := newStandbyDirectBackend(t, DirectBackendConfig{
 			WorkspaceRoot:   filepath.Join(root, "workspaces"),
-			CognixPath:          writeStandbyCognixScript(t, "exit 0"),
+			CognixPath:      writeStandbyCognixScript(t, "exit 0"),
 			SetupCommand:    "env > '" + setupFile + "'",
 			TeardownCommand: "env > '" + teardownFile + "'",
 		})
@@ -136,7 +136,7 @@ func TestDirectHookEnvNamesStandbyNotRun(t *testing.T) {
 		setupFile := filepath.Join(root, "setup.env")
 		backend := newStandbyDirectBackend(t, DirectBackendConfig{
 			WorkspaceRoot: filepath.Join(root, "workspaces"),
-			CognixPath:        writeStandbyCognixScript(t, "exit 0"),
+			CognixPath:    writeStandbyCognixScript(t, "exit 0"),
 			SetupCommand:  "env > '" + setupFile + "'",
 		})
 
@@ -161,8 +161,8 @@ func TestDirectStandbyRejectsTargetDir(t *testing.T) {
 	root := t.TempDir()
 	ranMarker := filepath.Join(root, "ran")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
-		TargetDir: t.TempDir(),
-		CognixPath:    writeStandbyCognixScript(t, `touch "$CAPTURE"`),
+		TargetDir:  t.TempDir(),
+		CognixPath: writeStandbyCognixScript(t, `touch "$CAPTURE"`),
 	})
 
 	result := backend.ExecuteTask(context.Background(), &TaskParams{
@@ -185,7 +185,7 @@ func TestDirectStandbyRejectsUnsafeID(t *testing.T) {
 	workspaceRoot := filepath.Join(root, "workspaces")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        writeStandbyCognixScript(t, "exit 0"),
+		CognixPath:    writeStandbyCognixScript(t, "exit 0"),
 	})
 
 	for _, id := range []string{"../escape", ".", "..", "a/b", `a\b`} {
@@ -215,7 +215,7 @@ func TestDirectStandbyCancellationKillsProcess(t *testing.T) {
 	workspaceRoot := filepath.Join(root, "workspaces")
 	backend := newStandbyDirectBackend(t, DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        writeStandbyCognixScript(t, "touch \"$STARTED\"\nexec sleep 60"),
+		CognixPath:    writeStandbyCognixScript(t, "touch \"$STARTED\"\nexec sleep 60"),
 	})
 
 	ctx, cancel := context.WithCancel(context.Background())

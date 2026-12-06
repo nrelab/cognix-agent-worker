@@ -100,7 +100,7 @@ func TestDirectBackendSetupCommandDoesNotReadHostGlobalGitConfig(t *testing.T) {
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		SetupCommand:  `git ls-remote "$TEST_REWRITE_URL"`,
 		Env: map[string]string{
 			"TEST_REWRITE_URL": rewriteURL,
@@ -116,7 +116,7 @@ func TestDirectBackendSetupCommandDoesNotReadHostGlobalGitConfig(t *testing.T) {
 
 	backend, err = NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand: strings.Join([]string{
 			`git config --global --add url."$TEST_FILE_REPO_URL".insteadOf "$TEST_REWRITE_URL"`,
@@ -151,7 +151,7 @@ func TestDirectBackendSetupCommandReceivesIsolatedGitConfig(t *testing.T) {
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand: strings.Join([]string{
 			`printf '%s' "$GIT_CONFIG_GLOBAL" > "$SETUP_CFG_CAPTURE"`,
@@ -259,7 +259,7 @@ func TestDirectBackendHooksReceiveBothNames(t *testing.T) {
 
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot:   filepath.Join(testDir, "workspaces"),
-		CognixPath:          cognixPath,
+		CognixPath:      cognixPath,
 		SetupCommand:    "env > " + setupCapture,
 		TeardownCommand: "env > " + teardownCapture,
 	})
@@ -327,7 +327,7 @@ git config --global user.email main@example.com
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand:  `printf 'GIT_CONFIG_GLOBAL=%s\n' "$OVERRIDE_CFG" > "$OZ_ENVIRONMENT_FILE"`,
 		Env: map[string]string{
@@ -384,7 +384,7 @@ git ls-remote "$TEST_REWRITE_URL"
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		SetupCommand:  `git config --global --add url."$TEST_FILE_REPO_URL".insteadOf "$TEST_REWRITE_URL"`,
 		Env: map[string]string{
@@ -436,7 +436,7 @@ git config --global --add url."https://x-access-token:tok@github.com/".insteadOf
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		NoCleanup:     true,
 		Env: map[string]string{
 			"COGNIX_HOME_CAPTURE": homeCapture,
@@ -489,7 +489,7 @@ func TestDirectBackendRejectsUnsafeTaskID(t *testing.T) {
 	workspaceRoot := filepath.Join(testDir, "workspaces")
 	backend, err := NewDirectBackend(context.Background(), DirectBackendConfig{
 		WorkspaceRoot: workspaceRoot,
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 	})
 	if err != nil {
 		t.Fatalf("failed to create direct backend: %v", err)

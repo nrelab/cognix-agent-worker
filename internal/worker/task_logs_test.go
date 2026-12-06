@@ -76,7 +76,7 @@ func TestSetupEnvironmentCredentialsRedactedInAgentOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	backend, err := NewDirectBackend(t.Context(), DirectBackendConfig{
-		CognixPath:        cognixPath,
+		CognixPath:    cognixPath,
 		WorkspaceRoot: filepath.Join(dir, "workspaces"),
 		SetupCommand:  `printf 'CUSTOM_CREDENTIAL=generated-credential\n' >"$OZ_ENVIRONMENT_FILE"`,
 	})

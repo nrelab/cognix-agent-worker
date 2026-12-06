@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nrelab/cognix-agent-worker/internal/types"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-	"github.com/nrelab/cognix-agent-worker/internal/types"
 	"go.opentelemetry.io/otel/attribute"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/resource"

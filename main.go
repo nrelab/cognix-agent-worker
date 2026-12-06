@@ -383,7 +383,7 @@ func mergeConfig(fileConfig *config.FileConfig) (worker.Config, error) {
 		wc.Direct = &worker.DirectBackendConfig{
 			WorkspaceRoot:   workspaceRoot,
 			TargetDir:       targetDir,
-			CognixPath:          cognixPath,
+			CognixPath:      cognixPath,
 			SetupCommand:    setupCmd,
 			TeardownCommand: teardownCmd,
 			NoCleanup:       noCleanup,

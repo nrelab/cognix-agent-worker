@@ -121,7 +121,7 @@ func prepareTaskGitConfig(workspaceDir string, outsideWorkspace bool) (string, f
 type DirectBackendConfig struct {
 	WorkspaceRoot   string
 	TargetDir       string // If set, run all tasks in this directory instead of creating per-task workspaces.
-	CognixPath          string // Path to the cognix CLI binary. If empty, looks up "cognix" in PATH.
+	CognixPath      string // Path to the cognix CLI binary. If empty, looks up "cognix" in PATH.
 	SetupCommand    string
 	TeardownCommand string
 	NoCleanup       bool
@@ -130,7 +130,7 @@ type DirectBackendConfig struct {
 
 // DirectBackend executes tasks directly on the host without Docker.
 type DirectBackend struct {
-	config DirectBackendConfig
+	config     DirectBackendConfig
 	cognixPath string // resolved path to the cognix CLI
 }
 
@@ -172,7 +172,7 @@ func NewDirectBackend(ctx context.Context, config DirectBackendConfig) (*DirectB
 	}
 
 	return &DirectBackend{
-		config: config,
+		config:     config,
 		cognixPath: cognixPath,
 	}, nil
 }

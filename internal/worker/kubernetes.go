@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rs/zerolog"
 	"github.com/nrelab/cognix-agent-worker/internal/log"
 	"github.com/nrelab/cognix-agent-worker/internal/metrics"
 	"github.com/nrelab/cognix-agent-worker/internal/tasktelemetry/tracing"
 	"github.com/nrelab/cognix-agent-worker/internal/types"
+	"github.com/rs/zerolog"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 	batchv1 "k8s.io/api/batch/v1"
