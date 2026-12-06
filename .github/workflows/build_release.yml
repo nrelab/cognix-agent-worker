@@ -73,10 +73,15 @@ jobs:
           # Use the Namespace Go cache
           cache: false
     
-      - name: Set up build cache
-        uses: namespacelabs/nscloud-cache-action@v1
+      - name: Cache Go modules
+        uses: actions/cache@v4
         with:
-          cache: go
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
 
       - name: Build
         env:
