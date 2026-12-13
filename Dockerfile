@@ -19,18 +19,13 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-X main.Version=${VERSION}" -o c
 # Runtime stage
 FROM alpine:3.22
 
-# Install ca-certificates for HTTPS connections and create a non-root runtime user.
-# Explicitly pin openssl>=3.5.8-r0 (fixes CVE-2026-63073 / CVE-2026-75803, was
-# 3.5.7-r0) since alpine:3.22 is a rolling tag and the base image layer alone
-# may not yet carry the fix.
-RUN apk --no-cache add ca-certificates "openssl>=3.5.8-r0" \
-    && addgroup -S cognix \
-    && adduser -S -D -u 10001 -G cognix cognix
-
 WORKDIR /app
 
 # Copy the binary from builder
 COPY --from=builder /app/cognix-agent-worker .
-USER cognix
+# The Go builder image includes the CA bundle; copying it avoids running
+# target-architecture commands here (which requires QEMU during cross-builds).
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+USER 10001:10001
 
 ENTRYPOINT ["./cognix-agent-worker"]
