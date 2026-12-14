@@ -18,6 +18,14 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-X main.Version=${VERSION}" -o c
 
 # Runtime stage
 FROM alpine:3.22
+# Install ca-certificates for HTTPS connections and create a non-root runtime user.
+# alpine:3.22 image layers lag the v3.22 package repos, and apk add does not
+# upgrade packages already in the minirootfs. apk upgrade refreshes the base
+# from those repos (busybox, openssl libs, zlib).
+RUN apk upgrade --no-cache \
+    && apk --no-cache add ca-certificates openssl zlib \
+    && addgroup -S cognix \
+    && adduser -S -D -u 10001 -G cognix cognix
 
 WORKDIR /app
 
